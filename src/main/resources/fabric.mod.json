@@ -14,11 +14,5 @@
     "minecraft": "~26.3",
     "fabric-api": "*",
     "java": ">=25"
-  },
-  "mixins": [
-    {
-      "config": "freecosmetics.mixins.json",
-      "environment": "client"
-    }
-  ]
+  }
 }

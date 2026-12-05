@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -20,6 +22,12 @@ public class CosmeticsClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         Wardrobe.load();
+        // Echten Umhang ausblenden, solange ein Cape aus der Mod angezogen ist
+        LivingEntityFeatureRenderEvents.ALLOW_CAPE_RENDER.register(state -> {
+            var self = Minecraft.getInstance().player;
+            return self == null || state.id != self.getId()
+                    || !Wardrobe.get(Wardrobe.BACK).type().equals("cape");
+        });
         PictureInPictureRendererRegistry.register(context -> new PreviewRenderer());
 
         // Hauptmenü: rechts der eigene Skin, darunter der Menü-Knopf

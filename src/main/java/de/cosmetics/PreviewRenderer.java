@@ -32,8 +32,8 @@ public class PreviewRenderer extends PictureInPictureRenderer<PreviewState> {
         if (skin == null) skin = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
         PlayerSkin s = skin.get();
         if (wide == null) {
-            wide = new Model.Simple(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER), RenderTypes::entityTranslucent);
-            slim = new Model.Simple(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), RenderTypes::entityTranslucent);
+            wide = new Model.Simple(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER), RenderTypes::entityCutout);
+            slim = new Model.Simple(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), RenderTypes::entityCutout);
         }
         mc.gameRenderer.lighting().setupFor(Lighting.Entry.PLAYER_SKIN);
         m.pushPose();

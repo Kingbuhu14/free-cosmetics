@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "de.cosmetics.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["CapeLayerMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
