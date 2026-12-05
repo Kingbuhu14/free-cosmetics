@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Tauscht Outfits über den Online-Dienst aus. Nur aktiv, wenn der Spieler es einschaltet. */
 public final class Sync {
     /** Adresse des Dienstes, z. B. https://freecosmetics.NAME.workers.dev */
-    private static final String URL = "";
+    private static final String URL = "https://freecosmetics.kingbuhuyt.workers.dev";
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private static final Map<UUID, Wardrobe.Look> LOOKS = new ConcurrentHashMap<>();
