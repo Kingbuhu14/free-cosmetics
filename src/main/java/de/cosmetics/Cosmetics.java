@@ -46,6 +46,13 @@ public final class Cosmetics {
         b.flush(m, out);
         m.popPose();
 
+        if (look.selected()[PETS] > 0) {
+            part(m, null, look.height()[PETS]);
+            m.translate(11f / 16f, 24f / 16f, 0);
+            Pets.draw(m, out, b, light, look.item(PETS, time), time);
+            m.popPose();
+        }
+
         part(m, null, look.height()[EXTRA]);
         extra(b, light, look.item(EXTRA, time), time);
         b.flush(m, out);

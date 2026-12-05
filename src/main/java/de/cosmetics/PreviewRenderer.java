@@ -29,6 +29,12 @@ public class PreviewRenderer extends PictureInPictureRenderer<PreviewState> {
         m.pushPose();
         m.translate(0f, state.lift(), 0f);
         m.rotateDegrees(Axis.YP, state.rotation());
+        if (state.petOnly()) {
+            Pets.draw(m, out, new Brush(), LightCoordsUtil.FULL_BRIGHT,
+                    state.look().item(Wardrobe.PETS, state.time()), state.time());
+            m.popPose();
+            return;
+        }
         Mannequin.draw(m, out, s.body().texturePath(), s.model() == PlayerModelType.SLIM);
         Cosmetics.draw(m, out, LightCoordsUtil.FULL_BRIGHT, null, null, state.look(), state.time(), false, true);
         m.popPose();

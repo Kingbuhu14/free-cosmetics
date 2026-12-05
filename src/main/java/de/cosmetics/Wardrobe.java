@@ -27,8 +27,8 @@ public final class Wardrobe {
         }
     }
 
-    public static final String[] SLOTS = {"Hüte", "Flügel", "Gesicht", "Rücken", "Auren", "Extras"};
-    public static final int HATS = 0, WINGS = 1, FACE = 2, BACK = 3, AURA = 4, EXTRA = 5;
+    public static final String[] SLOTS = {"Hüte", "Flügel", "Gesicht", "Rücken", "Auren", "Extras", "Pets"};
+    public static final int HATS = 0, WINGS = 1, FACE = 2, BACK = 3, AURA = 4, EXTRA = 5, PETS = 6;
 
     public static final String[] COLOR_NAMES = {"Original", "Schwarz", "Weiß", "Rot", "Gold", "Grün", "Blau", "Lila", "Pink", "RGB"};
     // Hauptfarbe, Zweitfarbe, Akzent
@@ -89,6 +89,11 @@ public final class Wardrobe {
         add(AURA, "Galaxie", "spiral", 0xA65CFF, 0x2E6BE6, 0xFF6FE0);
         add(AURA, "Blitze", "bolt", 0xFFF45C, 0xFFFFFF, 0x7FE7FF);
         add(AURA, "Bodenring", "ring", 0x4FD1C5, 0x2E9BFF, 0xFFFFFF);
+
+        add(PETS, "Katze", "cat", 0xF09A3E, 0xB8641C, 0xFFF1DC);
+        add(PETS, "Hund", "dog", 0xD89A4E, 0x8A5A2A, 0xFFF0D8);
+        add(PETS, "Hamster", "hamster", 0xE8A552, 0xA86A2C, 0xFFF6E8);
+        add(PETS, "Eule", "owl", 0x8A6240, 0x533820, 0xF1DFC0);
 
         add(EXTRA, "Heiligenschein", "halo", 0xFFF27A, 0xFFE23D, 0);
         add(EXTRA, "Drohne", "drone", 0x9AA0AA, 0x5A606A, 0x2EE6FF);

@@ -10,7 +10,7 @@ async function sign(text, secret) {
   return [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-const validOutfit = o => Array.isArray(o) && o.length === 6 && o.every(s =>
+const validOutfit = o => Array.isArray(o) && o.length >= 6 && o.length <= 8 && o.every(s =>
   Array.isArray(s) && s.length === 3 && typeof s[0] === "string" && s[0].length <= 32 &&
   Number.isInteger(s[1]) && s[1] >= 0 && s[1] <= 9 &&
   Number.isInteger(s[2]) && s[2] >= -12 && s[2] <= 12);
@@ -39,7 +39,7 @@ export default {
       const text = await request.text();
       let outfit = null;
       try { outfit = JSON.parse(text); } catch { }
-      if (text.length > 600 || !validOutfit(outfit)) return json({ error: "bad" }, 400);
+      if (text.length > 800 || !validOutfit(outfit)) return json({ error: "bad" }, 400);
       await env.OUTFITS.put(id, JSON.stringify(outfit), { expirationTtl: 60 * 24 * 3600 });
       return json({ ok: true });
     }

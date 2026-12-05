@@ -35,12 +35,18 @@ public class ItemCard extends AbstractWidget {
                 case Wardrobe.FACE -> new float[]{165, -4, 13};
                 case Wardrobe.BACK -> new float[]{25, 8, 28};
                 case Wardrobe.AURA -> new float[]{160, 6, 46};
+                case Wardrobe.PETS -> {
+                    // Eule schwebt, die anderen sitzen am Boden
+                    boolean owl = Wardrobe.ITEMS.get(slot).get(item).type().equals("owl");
+                    yield new float[]{185, owl ? -28 : -6.5f, owl ? 17 : 15};
+                }
                 default -> new float[]{170, -8, 36};
             };
             // 0 Grad zeigt die Vorderseite
             float rotation = slot == Wardrobe.WINGS || slot == Wardrobe.BACK ? 160 : view[0] - 150;
-            graphics.guiRenderState.addPicturesInPictureState(PreviewState.of(look, rotation,
-                    getX() + 1, getY() + 1, width - 2, height - 13, view[1], view[2]));
+            PreviewState state = PreviewState.of(look, rotation,
+                    getX() + 1, getY() + 1, width - 2, height - 13, view[1], view[2]);
+            graphics.guiRenderState.addPicturesInPictureState(slot == Wardrobe.PETS ? state.asPet() : state);
         }
         graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + width / 2,
                 getY() + height - 10, chosen ? 0xFF55FF7F : 0xFFFFFFFF);
