@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "freecosmetics",
+  "version": "1.0.0",
+  "name": "Free Cosmetics",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "de.cosmetics.CosmeticsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
+}

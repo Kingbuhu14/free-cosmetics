@@ -1,0 +1,21 @@
+FREE COSMETICS - Fabric, Minecraft Java 26.3
+
+BAUEN
+1. JDK 25 installieren (z. B. von adoptium.net) und als JAVA_HOME setzen.
+2. ZIP entpacken, im Ordner CosmeticsMod ein Terminal öffnen.
+3. Windows:   gradlew.bat build
+   Mac/Linux: sh gradlew build
+   (Internet nötig, beim ersten Mal dauert es einige Minuten.)
+4. build/libs/free-cosmetics-1.0.0.jar (nicht "-sources") zusammen mit
+   der Fabric API für 26.3 in den Ordner .minecraft/mods legen.
+   Fabric Loader für 26.3 muss installiert sein.
+Zum direkten Testen: gradlew.bat runClient
+
+SPIELEN
+Taste H öffnet das Menü. Eigene Ansicht im Spiel (auch von hinten): F5.
+
+HINWEIS
+Die Cosmetics siehst nur du, andere Spieler auf Servern nicht.
+
+FEHLER BEIM BAUEN?
+Die erste rote Fehlermeldung kopieren und in den Chat schicken.
