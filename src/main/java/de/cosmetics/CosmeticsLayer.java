@@ -104,7 +104,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
     private void wing(PoseStack m, SubmitNodeCollector v, int light, String[] shape, int[] colors, float angle, int side) {
         m.pushPose();
         m.translate(side / 16f, 2f / 16f, 2.6f / 16f);
-        m.mulPose(Axis.YP.rotationDegrees(-side * angle));
+        m.rotateDegrees(Axis.YP, -side * angle);
         float s = 1.35f;
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < 12; col++) {
@@ -142,7 +142,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
                 Cubes.box(m, v, l, -3.5f, -8.8f, -6.5f, 7, 0.8f, 2.2f, 0xE23B3B);
                 Cubes.box(m, v, l, -0.4f, -13, -0.4f, 0.8f, 2, 0.8f, 0x999999);
                 m.pushPose();
-                m.mulPose(Axis.YP.rotationDegrees(time * 30f));
+                m.rotateDegrees(Axis.YP, time * 30f);
                 Cubes.box(m, v, l, -5, -13.4f, -0.8f, 5, 0.4f, 1.6f, 0xE23B3B);
                 Cubes.box(m, v, l, 0, -13.4f, -0.8f, 5, 0.4f, 1.6f, 0x3FBF5A);
                 m.popPose();
