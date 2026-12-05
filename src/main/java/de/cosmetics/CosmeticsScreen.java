@@ -33,44 +33,50 @@ public class CosmeticsScreen extends Screen {
             int slot = i;
             button(Wardrobe.SLOTS[i], 6 + i * tabWidth, 22, tabWidth - 2, tab != i, () -> tab = slot);
         }
-        listWidth = (int) (width * 0.58f);
-        int itemWidth = (listWidth - 8) / 2;
-        int rows = Math.max(1, (height - 46 - 54) / 22);
+        listWidth = (int) (width * 0.62f);
+        int cols = Math.max(2, (listWidth - 6) / 60);
+        int cardWidth = (listWidth - 6) / cols - 2;
+        int space = height - 46 - 60;
+        int rows = Math.max(1, space / 64);
+        int cardHeight = Math.min(72, space / rows - 2);
         List<Wardrobe.Item> items = Wardrobe.ITEMS.get(tab);
-        pages = Math.max(1, (items.size() + rows * 2 - 1) / (rows * 2));
+        int perPage = cols * rows;
+        pages = Math.max(1, (items.size() + perPage - 1) / perPage);
         page[tab] = Math.min(page[tab], pages - 1);
-        int first = page[tab] * rows * 2;
-        for (int i = first; i < Math.min(items.size(), first + rows * 2); i++) {
-            int item = i, n = i - first;
-            String mark = Wardrobe.selected[tab] == i ? "§a✔ " : "";
-            button(mark + items.get(i).name(), 6 + (n % 2) * (itemWidth + 2), 46 + (n / 2) * 22, itemWidth, true, () -> {
-                Wardrobe.selected[tab] = item;
+        int first = page[tab] * perPage;
+        for (int i = first; i < Math.min(items.size(), first + perPage); i++) {
+            int item = i, n = i - first, slot = tab;
+            addRenderableWidget(new ItemCard(6 + (n % cols) * (cardWidth + 2), 46 + (n / cols) * (cardHeight + 2),
+                    cardWidth, cardHeight, slot, item, () -> {
+                Wardrobe.selected[slot] = item;
                 Wardrobe.save();
-            });
+            }));
         }
-        int y = height - 50;
-        button("<", 6, y, 24, page[tab] > 0, () -> page[tab]--);
-        button(">", 32, y, 24, page[tab] < pages - 1, () -> page[tab]++);
-        button("▲ Höher", 62, y, 56, Wardrobe.height[tab] < 12, () -> move(1));
-        button("▼ Tiefer", 120, y, 56, Wardrobe.height[tab] > -12, () -> move(-1));
-        button("Reset", 178, y, 40, Wardrobe.height[tab] != 0, () -> move(-Wardrobe.height[tab]));
+        for (int c = 0; c < Wardrobe.COLOR_NAMES.length; c++)
+            addRenderableWidget(new ColorSwatch(6 + c * 18, height - 46, 16, tab, c));
+        int y = height - 24;
+        button("<", 6, y, 20, page[tab] > 0, () -> page[tab]--);
+        button(">", 28, y, 20, page[tab] < pages - 1, () -> page[tab]++);
+        button("▲ Höher", 52, y, 52, true, () -> move(1));
+        button("▼ Tiefer", 106, y, 52, true, () -> move(-1));
+        button("Reset", 160, y, 38, true, () -> move(-Wardrobe.height[tab]));
         addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
-                .pos(width / 2 - 60, height - 24).size(120, 20).build());
-        addRenderableWidget(new PreviewWidget(listWidth + 10, 46, width - listWidth - 16, height - 76));
+                .pos(width - 66, y).size(60, 20).build());
+        addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
     }
 
     private void move(int by) {
-        Wardrobe.height[tab] += by;
+        Wardrobe.height[tab] = Math.clamp(Wardrobe.height[tab] + by, -12, 12);
         Wardrobe.save();
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(listWidth + 10, 46, width - 6, height - 30, 0xAA10131C);
-        graphics.outline(listWidth + 10, 46, width - listWidth - 16, height - 76, 0xFF4FD1C5);
+        graphics.fill(listWidth + 6, 46, width - 6, height - 30, 0xAA10131C);
+        graphics.outline(listWidth + 6, 46, width - listWidth - 12, height - 76, 0xFF4FD1C5);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, Component.literal("§l✦ FREE COSMETICS ✦"), width / 2, 8, 0xFFFFFFFF);
-        graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "   Höhe: " + Wardrobe.height[tab], 6, height - 62, 0xFFCCCCCC);
+        graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[tab], 6, height - 58, 0xFFCCCCCC);
     }
 
     @Override

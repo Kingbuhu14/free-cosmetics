@@ -1,0 +1,57 @@
+package de.cosmetics;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** Karte mit 3D-Vorschau eines einzelnen Cosmetics. */
+public class ItemCard extends AbstractWidget {
+    private final int slot, item;
+    private final Runnable action;
+
+    public ItemCard(int x, int y, int w, int h, int slot, int item, Runnable action) {
+        super(x, y, w, h, Component.literal(Wardrobe.ITEMS.get(slot).get(item).name()));
+        this.slot = slot;
+        this.item = item;
+        this.action = action;
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean chosen = Wardrobe.selected[slot] == item;
+        graphics.fill(getX(), getY(), getX() + width, getY() + height, isHovered() ? 0xCC2A3348 : 0xAA10131C);
+        graphics.outline(getX(), getY(), width, height, chosen ? 0xFF55FF7F : isHovered() ? 0xFFFFFFFF : 0xFF3A4258);
+        if (item > 0) {
+            int[] selected = new int[Wardrobe.SLOTS.length];
+            selected[slot] = item;
+            Wardrobe.Look look = new Wardrobe.Look(selected, Wardrobe.color, new int[Wardrobe.SLOTS.length]);
+            // Bildausschnitt je Tab: Drehung, Mitte, Höhe
+            float[] view = switch (slot) {
+                case Wardrobe.HATS -> new float[]{150, -9, 20};
+                case Wardrobe.WINGS -> new float[]{180, 3, 36};
+                case Wardrobe.FACE -> new float[]{165, -4, 13};
+                case Wardrobe.BACK -> new float[]{25, 8, 28};
+                case Wardrobe.AURA -> new float[]{160, 6, 46};
+                default -> new float[]{170, -8, 36};
+            };
+            // 0 Grad zeigt die Vorderseite
+            float rotation = slot == Wardrobe.WINGS || slot == Wardrobe.BACK ? 160 : view[0] - 150;
+            graphics.guiRenderState.addPicturesInPictureState(PreviewState.of(look, rotation,
+                    getX() + 1, getY() + 1, width - 2, height - 13, view[1], view[2]));
+        }
+        graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + width / 2,
+                getY() + height - 10, chosen ? 0xFF55FF7F : 0xFFFFFFFF);
+    }
+
+    @Override
+    public void onClick(MouseButtonEvent event, boolean doubled) {
+        action.run();
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+    }
+}

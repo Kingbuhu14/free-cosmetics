@@ -20,6 +20,6 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         boolean fast = self.isSprinting() || self.getAbilities().flying;
         // Mit Elytra keine Flügel, sonst überlappt es
         Cosmetics.draw(m, out, light, getParentModel().head, getParentModel().body,
-                state.ageInTicks, fast, !state.isFallFlying);
+                Wardrobe.look(), state.ageInTicks, fast, !state.isFallFlying);
     }
 }
