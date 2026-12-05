@@ -100,6 +100,15 @@ public class CosmeticsScreen extends Screen {
         graphics.fill(listWidth + 6, 46, width - 6, height - 30, 0xAA10131C);
         graphics.outline(listWidth + 6, 46, width - listWidth - 12, height - 76, 0xFF4FD1C5);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (Sync.enabled()) {
+            // bei langen Meldungen in zwei Zeilen unter den Tabs
+            String s = Sync.status();
+            int max = 70;
+            graphics.fill(6, height - 92, width - 6, height - 70, 0xDD000000);
+            graphics.text(font, s.substring(0, Math.min(max, s.length())), 9, height - 90, 0xFFFFE45C);
+            if (s.length() > max)
+                graphics.text(font, s.substring(max, Math.min(max * 2, s.length())), 9, height - 80, 0xFFFFE45C);
+        }
         graphics.centeredText(font, Component.literal("§l✦ FREE COSMETICS ✦"), width / 2, 8, 0xFFFFFFFF);
         if (tab < Wardrobe.SLOTS.length) graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[Math.min(tab, Wardrobe.SLOTS.length - 1)], 6, height - 58, 0xFFCCCCCC);
     }

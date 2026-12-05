@@ -34,6 +34,11 @@ public final class Sync {
     private static volatile String token, uploaded;
     private static volatile long pauseUntil;
     private static int ticks;
+    private static volatile String status = "wartet (10 Sekunden in einer Welt bleiben)";
+
+    public static String status() {
+        return status;
+    }
 
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve("freecosmetics-online.txt");
@@ -58,6 +63,8 @@ public final class Sync {
     public static void toggle() {
         enabled = !enabled;
         uploaded = null;
+        pauseUntil = 0;
+        status = "wartet (10 Sekunden in einer Welt bleiben)";
         LOOKS.clear();
         NEXT.clear();
         try {
@@ -109,6 +116,9 @@ public final class Sync {
         busy = false;
         if (error != null) {
             pauseUntil = System.currentTimeMillis() + 120_000;
+            Throwable cause = error;
+            while (cause.getCause() != null) cause = cause.getCause();
+            status = "Fehler: " + error.getMessage() + " | " + cause.getClass().getSimpleName() + " " + cause.getMessage();
             System.err.println("[FreeCosmetics] Online-Dienst: " + error.getMessage());
         }
     }
@@ -143,6 +153,7 @@ public final class Sync {
                  if (res.statusCode() == 401) token = null;
                  if (res.statusCode() != 200) throw new IllegalStateException("Hochladen " + res.statusCode());
                  uploaded = outfit;
+                 status = "Outfit hochgeladen";
              }).whenComplete((v, e) -> finish(e));
     }
 
