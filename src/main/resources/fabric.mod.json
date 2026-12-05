@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "freecosmetics",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "name": "Free Cosmetics",
   "environment": "client",
   "entrypoints": {
@@ -14,5 +14,11 @@
     "minecraft": "~26.3",
     "fabric-api": "*",
     "java": ">=25"
-  }
+  },
+  "mixins": [
+    {
+      "config": "freecosmetics.mixins.json",
+      "environment": "client"
+    }
+  ]
 }
