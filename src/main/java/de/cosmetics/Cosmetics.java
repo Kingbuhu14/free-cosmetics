@@ -343,13 +343,6 @@ public final class Cosmetics {
                     b.box(l, sway - size / 2, 10.5f - i * i * 0.035f, 2 + i * 0.85f, size, size, 1.1f, i > 10 ? d : a);
                 }
             }
-            case "sword" -> {
-                for (int i = 0; i < 12; i++) {
-                    b.box(GLOW, -5 + i * 0.75f, -1 + i * 0.8f, 2.5f, 1.8f, 1.2f, 0.8f, i % 3 == 0 ? d : a);
-                }
-                b.box(l, 2.5f, 8, 2.4f, 4, 1.2f, 1, d);
-                b.box(l, 4.2f, 9, 2.5f, 1.4f, 3.5f, 0.8f, x);
-            }
             case "jetpack" -> {
                 for (int s : new int[]{-1, 1}) {
                     b.box(l, s * 2.2f - 1.6f, 1, 2.2f, 3.2f, 9, 3, a);

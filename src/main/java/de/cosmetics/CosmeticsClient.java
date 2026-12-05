@@ -22,11 +22,12 @@ public class CosmeticsClient implements ClientModInitializer {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void onInitializeClient() {
         Wardrobe.load();
+        Sync.load();
+        ClientTickEvents.END_CLIENT_TICK.register(Sync::tick);
         // Echten Umhang ausblenden, solange ein Cape aus der Mod angezogen ist
         LivingEntityFeatureRenderEvents.ALLOW_CAPE_RENDER.register(state -> {
-            var self = Minecraft.getInstance().player;
-            return self == null || state.id != self.getId()
-                    || !Wardrobe.get(Wardrobe.BACK).type().equals("cape");
+            Wardrobe.Look look = CosmeticsLayer.lookFor(state.id);
+            return look == null || !look.item(Wardrobe.BACK, 0).type().equals("cape");
         });
         PictureInPictureRendererRegistry.register(context -> new PreviewRenderer());
 

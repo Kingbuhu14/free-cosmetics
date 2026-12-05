@@ -79,7 +79,6 @@ public final class Wardrobe {
         add(BACK, "Cape", "cape", 0x25252E, 0x0E0E12, 0xC62839);
         add(BACK, "Rucksack", "backpack", 0x7A4A28, 0x94603A, 0xF2C230);
         add(BACK, "Schwanz", "tail", 0xE8741E, 0xFFF1E0, 0);
-        add(BACK, "Schwert", "sword", 0x4FE0D8, 0x1E8C88, 0x6B4A2B);
         add(BACK, "Jetpack", "jetpack", 0x9AA0AA, 0x5A606A, 0xFF8A00);
 
         add(AURA, "Nobel", "noble", 0x25252E, 0xC62839, 0xFFC928);

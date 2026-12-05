@@ -36,6 +36,16 @@ public class CosmeticsScreen extends Screen {
         }
         button("★ Outfits", 6 + outfitTab * tabWidth, 22, tabWidth - 2, tab != outfitTab, () -> tab = outfitTab);
         listWidth = (int) (width * 0.62f);
+        // Online: eigenes Outfit teilen und die der anderen sehen
+        String online = !Sync.available() ? "Online: bald" : Sync.enabled() ? "Online: §aAN" : "Online: AUS";
+        Button toggle = Button.builder(Component.literal(online), btn -> {
+            Sync.toggle();
+            rebuildWidgets();
+        }).pos(width - 86, 2).size(80, 18).build();
+        toggle.active = Sync.available();
+        toggle.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "AN: Deine Spieler-ID und dein Outfit werden an den Cosmetics-Dienst gesendet, und du siehst die Outfits anderer.")));
+        addRenderableWidget(toggle);
         if (tab == outfitTab) {
             int w = (listWidth - 6) / 3 - 2;
             int h = Math.max(40, (height - 46 - 30) / 2 - 24);
