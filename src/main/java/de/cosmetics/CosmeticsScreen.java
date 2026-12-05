@@ -8,7 +8,7 @@ import java.util.List;
 
 public class CosmeticsScreen extends Screen {
     private static int tab = 0;
-    private static final int[] page = new int[Wardrobe.SLOTS.length];
+    private static final int[] page = new int[Wardrobe.SLOTS.length + 1];
     private final Screen parent;
     private int pages = 1, listWidth;
 
@@ -28,12 +28,27 @@ public class CosmeticsScreen extends Screen {
 
     @Override
     protected void init() {
-        int tabWidth = (width - 12) / Wardrobe.SLOTS.length;
+        int outfitTab = Wardrobe.SLOTS.length;
+        int tabWidth = (width - 12) / (outfitTab + 1);
         for (int i = 0; i < Wardrobe.SLOTS.length; i++) {
             int slot = i;
             button(Wardrobe.SLOTS[i], 6 + i * tabWidth, 22, tabWidth - 2, tab != i, () -> tab = slot);
         }
+        button("★ Outfits", 6 + outfitTab * tabWidth, 22, tabWidth - 2, tab != outfitTab, () -> tab = outfitTab);
         listWidth = (int) (width * 0.62f);
+        if (tab == outfitTab) {
+            int w = (listWidth - 6) / 3 - 2;
+            int h = Math.max(40, (height - 46 - 30) / 2 - 24);
+            for (int i = 0; i < Outfits.COUNT; i++) {
+                int index = i, x = 6 + (i % 3) * (w + 2), y = 46 + (i / 3) * (h + 24);
+                addRenderableWidget(new OutfitCard(x, y, w, h, index));
+                button("★ Speichern", x, y + h + 1, w, true, () -> Outfits.store(index));
+            }
+            addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
+                    .pos(width - 66, height - 24).size(60, 20).build());
+            addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
+            return;
+        }
         int cols = Math.max(2, (listWidth - 6) / 60);
         int cardWidth = (listWidth - 6) / cols - 2;
         int space = height - 46 - 60;
@@ -76,7 +91,7 @@ public class CosmeticsScreen extends Screen {
         graphics.outline(listWidth + 6, 46, width - listWidth - 12, height - 76, 0xFF4FD1C5);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(font, Component.literal("§l✦ FREE COSMETICS ✦"), width / 2, 8, 0xFFFFFFFF);
-        graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[tab], 6, height - 58, 0xFFCCCCCC);
+        if (tab < Wardrobe.SLOTS.length) graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[Math.min(tab, Wardrobe.SLOTS.length - 1)], 6, height - 58, 0xFFCCCCCC);
     }
 
     @Override
