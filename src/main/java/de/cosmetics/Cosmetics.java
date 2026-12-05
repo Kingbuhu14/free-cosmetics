@@ -6,6 +6,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import static de.cosmetics.Wardrobe.*;
 
 /** Zeichnet alle angezogenen Cosmetics. head/body = null heißt: Figur steht still (Vorschau). */
@@ -62,60 +66,82 @@ public final class Cosmetics {
         return r << 16 | g << 8 | bl;
     }
 
-    private static void wing(PoseStack m, SubmitNodeCollector out, Brush b, Item it, int light, float time, boolean fast, int side) {
-        float beat = Mth.sin(time * (fast ? 0.45f : 0.11f));
-        float lag = Mth.sin(time * (fast ? 0.45f : 0.11f) - 1.1f);
+    private record Strip(int col, int row, int length, int color) {}
+    private static final Map<Item, List<Strip>> WING_CACHE = new HashMap<>();
+    private static final int COLS = 36, ROWS = 44;
+
+    /** Ober- und Unterkante der Flügelform an Position u (0 = Rücken, 1 = Spitze). */
+    private static float[] edges(String type, float u) {
+        return switch (type) {
+            case "dragon" -> new float[]{-0.15f - 0.8f * Mth.sin(u * 2.2f),
+                    0.15f + 0.65f * Math.abs(Mth.sin(u * 9.4f)) * (1 - u * 0.5f) - u * u * 0.55f};
+            case "butterfly" -> new float[]{-0.15f - 0.8f * Mth.sin(u * 2.5f), 0.1f + 0.85f * Mth.sin(u * 3.6f)};
+            case "crystal" -> {
+                float tri = Math.abs((u * 5f) % 1f - 0.5f) * 2f;
+                yield new float[]{-0.2f - 0.55f * u - 0.3f * (1 - tri), 0.2f + 0.7f * (1 - tri) * (1 - u) - 0.5f * u};
+            }
+            case "fairy" -> new float[]{-0.1f - 0.9f * Mth.sin(u * 2.9f), 0.05f + 0.6f * Mth.sin(u * 3.1f)};
+            default -> new float[]{-0.1f - 0.75f * Mth.sin(u * 2.3f),
+                    0.35f + 0.55f * Mth.sin(u * 2.6f) - 0.55f * u * u + 0.12f * Math.abs(Mth.sin(u * 22f))};
+        };
+    }
+
+    /** Berechnet die Form nur einmal und fasst gleichfarbige Pixel zu Streifen zusammen. */
+    private static List<Strip> buildWing(Item it) {
         String type = it.type();
-        int glow = type.equals("crystal") || type.equals("fairy") ? GLOW : light;
+        List<Strip> strips = new ArrayList<>();
+        for (int col = 0; col < COLS; col++) {
+            float u = col / (float) (COLS - 1);
+            float[] e = edges(type, u);
+            int start = 0, length = 0, last = 0;
+            for (int row = 0; row <= ROWS; row++) {
+                float v = (row - 20) / 20f;
+                boolean inside = row < ROWS && v >= e[0] && v <= e[1];
+                int color = 0;
+                if (inside) {
+                    float depth = (v - e[0]) / Math.max(0.05f, e[1] - e[0]);
+                    // wenige, klare Farbstufen
+                    float t = Math.round(Mth.clamp(u * 0.6f + depth * 0.5f, 0f, 1f) * 6) / 6f;
+                    color = t < 0.5f ? mix(it.c1(), it.c2(), t * 2) : mix(it.c2(), it.c3(), (t - 0.5f) * 2);
+                    boolean topEdge = v - e[0] < 0.07f, bottomEdge = e[1] - v < 0.07f;
+                    switch (type) {
+                        case "dragon" -> { if (topEdge || col % 9 == 0) color = it.c1(); }
+                        case "butterfly" -> { if (topEdge || bottomEdge || u > 0.96f) color = it.c1(); }
+                        case "feather" -> {
+                            if (col % 6 == 5 && depth > 0.5f) color = mix(color, 0x000000, 0.12f);
+                            if (topEdge) color = mix(it.c1(), 0xFFFFFF, 0.25f);
+                        }
+                        default -> { if (topEdge || bottomEdge) color = mix(color, 0xFFFFFF, 0.7f); }
+                    }
+                }
+                if (length > 0 && (!inside || color != last)) {
+                    strips.add(new Strip(col, start, length, last));
+                    length = 0;
+                }
+                if (inside) {
+                    if (length == 0) start = row;
+                    length++;
+                    last = color;
+                }
+            }
+        }
+        return strips;
+    }
+
+    private static void wing(PoseStack m, SubmitNodeCollector out, Brush b, Item it, int light, float time, boolean fast, int side) {
+        float speed = fast ? 0.45f : 0.11f;
+        float beat = Mth.sin(time * speed);
+        float lag = Mth.sin(time * speed - 1.1f);
+        int glow = it.type().equals("crystal") || it.type().equals("fairy") ? GLOW : light;
         m.pushPose();
         m.translate(side / 16f, 3f / 16f, 2.8f / 16f);
         m.rotateDegrees(Axis.YP, -side * (26f + beat * (fast ? 26f : 15f)));
-        int cols = 36, rows = 44;
         float s = 0.62f;
-        for (int col = 0; col < cols; col++) {
-            float u = col / (float) (cols - 1);
-            for (int row = 0; row < rows; row++) {
-                float v = (row - 20) / 20f; // -1 oben, +1 unten
-                float top, bottom;
-                switch (type) {
-                    case "dragon" -> {
-                        top = -0.15f - 0.8f * Mth.sin(u * 2.2f);
-                        bottom = 0.15f + 0.65f * Math.abs(Mth.sin(u * 9.4f)) * (1 - u * 0.5f) - u * u * 0.55f;
-                    }
-                    case "butterfly" -> {
-                        top = -0.15f - 0.8f * Mth.sin(u * 2.5f);
-                        bottom = 0.1f + 0.85f * Mth.sin(u * 3.6f);
-                        if (u > 0.55f && v > -0.05f && v < 0.12f) continue;
-                    }
-                    case "crystal" -> {
-                        float tri = Math.abs((u * 5f) % 1f - 0.5f) * 2f;
-                        top = -0.2f - 0.55f * u - 0.3f * (1 - tri);
-                        bottom = 0.2f + 0.7f * (1 - tri) * (1 - u) - 0.5f * u;
-                    }
-                    case "fairy" -> {
-                        top = -0.1f - 0.9f * Mth.sin(u * 2.9f);
-                        bottom = 0.05f + 0.6f * Mth.sin(u * 3.1f);
-                    }
-                    default -> { // Federn
-                        top = -0.1f - 0.75f * Mth.sin(u * 2.3f);
-                        bottom = 0.35f + 0.55f * Mth.sin(u * 2.6f) - 0.55f * u * u + 0.12f * Math.abs(Mth.sin(u * 22f));
-                    }
-                }
-                if (v < top || v > bottom) continue;
-                float depth = (v - top) / Math.max(0.05f, bottom - top);
-                float t = u * 0.6f + depth * 0.5f;
-                int color = t < 0.5f ? mix(it.c1(), it.c2(), t * 2) : mix(it.c2(), it.c3(), (t - 0.5f) * 2);
-                if (type.equals("feather") && ((col + row / 3) % 4 == 0 && depth > 0.35f)) color = mix(color, 0x000000, 0.13f);
-                if (type.equals("dragon") && (v - top < 0.11f || col % 9 == 0)) color = it.c1();
-                if (type.equals("butterfly") && (v - top < 0.09f || bottom - v < 0.09f || u > 0.95f)) color = it.c1();
-                if (type.equals("butterfly") && (col * 7 + row * 3) % 31 == 0) color = 0xFFFFFF;
-                if (type.equals("crystal") && (col + row) % 7 == 0) color = mix(color, 0xFFFFFF, 0.5f);
-                if (type.equals("fairy") && (v - top < 0.06f || bottom - v < 0.06f || (col + row * 2) % 11 == 0)) color = 0xFFFFFF;
-                float x = col * s * side - (side > 0 ? 0 : s);
-                float z = u * u * lag * 3.5f; // weiche Biegung zur Spitze
-                float thick = 0.35f + (1 - depth) * 0.5f;
-                b.box(glow, x, v * 20 * s, z, s, s, thick, color);
-            }
+        for (Strip strip : WING_CACHE.computeIfAbsent(it, Cosmetics::buildWing)) {
+            float u = strip.col() / (float) (COLS - 1);
+            float x = strip.col() * s * side - (side > 0 ? 0 : s);
+            float z = u * u * lag * 3.5f; // weiche Biegung zur Spitze
+            b.box(glow, x, (strip.row() - 20) * s, z, s, strip.length() * s, 0.6f, strip.color());
         }
         b.flush(m, out);
         m.popPose();
@@ -316,7 +342,7 @@ public final class Cosmetics {
         if (it.type().equals("none")) return;
         int[] c = {it.c1(), it.c2(), it.c3()};
         int[] rainbow = {0xFF3B55, 0xFF8A00, 0xFFE23D, 0x35D07A, 0x2E9BFF, 0xA65CFF};
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < 24; i++) {
             float p = (time * 0.012f + i * 0.618f) % 1f;
             float ang = i * 2.4f + time * 0.03f;
             float r = 10 + (i % 5);
@@ -341,10 +367,10 @@ public final class Cosmetics {
                     x = Mth.cos(ang) * r; z = Mth.sin(ang) * r; y = 22 - i * 0.9f;
                 }
                 case "rainbow" -> {
-                    ang = i / 36f * 6.283f + time * 0.06f;
+                    ang = i / 24f * 6.283f + time * 0.06f;
                     x = Mth.cos(ang) * 12; z = Mth.sin(ang) * 12;
                     y = 12 + Mth.sin(ang * 2 + time * 0.05f) * 6;
-                    col = rainbow[(i / 6) % 6]; s = 1.6f;
+                    col = rainbow[(i / 4) % 6]; s = 1.6f;
                 }
                 case "bolt" -> {
                     if (((int) (time * 0.5f) + i) % 4 != 0) continue;
@@ -354,7 +380,7 @@ public final class Cosmetics {
                     continue;
                 }
                 case "ring" -> {
-                    ang = i / 36f * 6.283f + time * 0.04f;
+                    ang = i / 24f * 6.283f + time * 0.04f;
                     float rr = i % 2 == 0 ? 11 : 13;
                     x = Mth.cos(ang) * rr; z = Mth.sin(ang) * rr;
                     y = 23 - Math.abs(Mth.sin(time * 0.1f + i * 0.5f)) * 2; s = 1.5f;
