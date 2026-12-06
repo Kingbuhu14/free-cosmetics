@@ -28,6 +28,11 @@ public class PreviewRenderer extends PictureInPictureRenderer<PreviewState> {
         mc.gameRenderer.lighting().setupFor(Lighting.Entry.PLAYER_SKIN);
         m.pushPose();
         m.translate(0f, state.lift(), 0f);
+        Cosmetics.speed = 0f;
+        m.translate(0f, state.focus() / 16f, 0f);
+        m.rotateDegrees(Axis.XP, state.pitch());
+        m.rotateDegrees(Axis.ZP, state.roll());
+        m.translate(0f, -state.focus() / 16f, 0f);
         m.rotateDegrees(Axis.YP, state.rotation());
         if (state.petOnly()) {
             Pets.draw(m, out, new Brush(), LightCoordsUtil.FULL_BRIGHT,

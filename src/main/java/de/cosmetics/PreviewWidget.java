@@ -9,7 +9,14 @@ import net.minecraft.network.chat.Component;
 
 /** Figur zum Drehen (mit der Maus ziehen). */
 public class PreviewWidget extends AbstractWidget {
-    private static float rotation = 25f;
+    public static float rotation = 25f, pitch = 0f, roll = 0f, zoom = 1f;
+
+    public static void resetCamera() {
+        rotation = 25f;
+        pitch = 0f;
+        roll = 0f;
+        zoom = 1f;
+    }
 
     public PreviewWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Vorschau"));
@@ -18,12 +25,13 @@ public class PreviewWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         graphics.guiRenderState.addPicturesInPictureState(
-                PreviewState.of(Wardrobe.look(), rotation, getX(), getY(), width, height, 4f, 50f));
+                PreviewState.of(Wardrobe.look(), rotation, getX(), getY(), width, height, 4f, 50f / zoom).view(pitch, roll));
     }
 
     @Override
     protected void onDrag(MouseButtonEvent event, double dx, double dy) {
         rotation += (float) dx * 2.5f;
+        pitch = Math.clamp(pitch + (float) dy * 1.5f, -80f, 80f);
     }
 
     @Override

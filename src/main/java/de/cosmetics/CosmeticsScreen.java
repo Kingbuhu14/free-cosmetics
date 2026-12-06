@@ -57,6 +57,7 @@ public class CosmeticsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
                     .pos(width - 66, height - 24).size(60, 20).build());
             addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
+            cameraButtons();
             return;
         }
         int cols = Math.max(2, (listWidth - 6) / 60);
@@ -88,6 +89,21 @@ public class CosmeticsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
                 .pos(width - 66, y).size(60, 20).build());
         addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
+            cameraButtons();
+    }
+
+    /** Kamera: Z-Drehung, Zoom, zurücksetzen (Ziehen mit der Maus dreht um X und Y). */
+    private void cameraButtons() {
+        int x = listWidth + 10, y = height - 54;
+        String[] label = {"⟲", "⟳", "+", "-", "⌂"};
+        Runnable[] action = {() -> PreviewWidget.roll -= 10f, () -> PreviewWidget.roll += 10f,
+                () -> PreviewWidget.zoom = Math.min(2.5f, PreviewWidget.zoom * 1.2f),
+                () -> PreviewWidget.zoom = Math.max(0.6f, PreviewWidget.zoom / 1.2f), PreviewWidget::resetCamera};
+        for (int i = 0; i < label.length; i++) {
+            Runnable run = action[i];
+            addRenderableWidget(Button.builder(Component.literal(label[i]), btn -> run.run())
+                    .pos(x + i * 22, y).size(20, 18).build());
+        }
     }
 
     private void move(int by) {

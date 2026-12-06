@@ -19,8 +19,11 @@ public final class Wardrobe {
             if (c == 0 || it.type().equals("none")) return it;
             if (c == RGB) {
                 float hue = (time * 0.008f) % 1f;
-                return new Item(it.name(), it.type(), hsv(hue, 0.75f, 1f), hsv((hue + 0.1f) % 1f, 0.85f, 0.65f),
-                        hsv((hue + 0.35f) % 1f, 0.7f, 1f));
+                if (slot == AURA)
+                    return new Item(it.name(), it.type(), hsv(hue, 0.75f, 1f), hsv((hue + 0.1f) % 1f, 0.85f, 0.65f),
+                            hsv((hue + 0.35f) % 1f, 0.7f, 1f));
+                // alles schwarz, nur der Akzent (Streifen, Edelstein, Spitzen) wechselt die Farbe
+                return new Item(it.name(), it.type(), 0x1B1B22, 0x0E0E12, hsv(hue, 0.85f, 1f));
             }
             int[] p = PALETTE[c];
             return new Item(it.name(), it.type(), p[0], p[1], p[2]);

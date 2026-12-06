@@ -75,7 +75,7 @@ public final class Cosmetics {
 
     private record Strip(int col, int row, int length, int shade) {}
     private static final Map<String, List<Strip>> WING_CACHE = new HashMap<>();
-    private static final int COLS = 36, ROWS = 44;
+    private static final int COLS = 52, ROWS = 64;
 
     /** Ober- und Unterkante der Flügelform an Position u (0 = Rücken, 1 = Spitze). */
     private static float[] edges(String type, float u) {
@@ -101,7 +101,7 @@ public final class Cosmetics {
             float[] e = edges(type, u);
             int start = 0, length = 0, last = 0;
             for (int row = 0; row <= ROWS; row++) {
-                float v = (row - 20) / 20f;
+                float v = (row - ROWS / 2) / (ROWS / 2f);
                 boolean inside = row < ROWS && v >= e[0] && v <= e[1];
                 int color = 0;
                 if (inside) {
@@ -110,10 +110,10 @@ public final class Cosmetics {
                     color = Math.round(Mth.clamp(u * 0.6f + depth * 0.5f, 0f, 1f) * 6);
                     boolean topEdge = v - e[0] < 0.07f, bottomEdge = e[1] - v < 0.07f;
                     switch (type) {
-                        case "dragon" -> { if (topEdge || col % 9 == 0) color = 10; }
+                        case "dragon" -> { if (topEdge || col % 13 == 0) color = 10; }
                         case "butterfly" -> { if (topEdge || bottomEdge || u > 0.96f) color = 10; }
                         case "feather" -> {
-                            if (col % 6 == 5 && depth > 0.5f) color += 20;
+                            if (col % 9 == 8 && depth > 0.5f) color += 20;
                             if (topEdge) color = 11;
                         }
                         default -> { if (topEdge || bottomEdge) color = 11; }
@@ -133,6 +133,9 @@ public final class Cosmetics {
         return strips;
     }
 
+    /** 0 = steht, 1 = läuft/rennt; wird vom Renderer gesetzt. */
+    public static float speed;
+
     private static int shade(Item it, int code) {
         if (code == 10) return it.c1();
         if (code == 11) return mix(it.c1(), 0xFFFFFF, 0.6f);
@@ -149,12 +152,12 @@ public final class Cosmetics {
         m.pushPose();
         m.translate(side / 16f, 3f / 16f, 2.8f / 16f);
         m.rotateDegrees(Axis.YP, -side * (26f + beat * (fast ? 26f : 15f)));
-        float s = 0.62f;
+        float s = 0.43f;
         for (Strip strip : WING_CACHE.computeIfAbsent(it.type(), Cosmetics::buildWing)) {
             float u = strip.col() / (float) (COLS - 1);
             float x = strip.col() * s * side - (side > 0 ? 0 : s);
             float z = u * u * lag * 3.5f; // weiche Biegung zur Spitze
-            b.box(glow, x, (strip.row() - 20) * s, z, s, strip.length() * s, 0.6f, shade(it, strip.shade()));
+            b.box(glow, x, (strip.row() - ROWS / 2) * s, z, s, strip.length() * s, 0.6f, shade(it, strip.shade()));
         }
         b.flush(m, out);
         m.popPose();
@@ -205,25 +208,23 @@ public final class Cosmetics {
                 b.box(GLOW, 5.9f, -4 - pulse, -1, 0.4f, pulse * 2, 2, x);
             }
             case "crown" -> {
-                int shine = mix(a, 0xFFFFFF, 0.55f), dark = mix(d, 0x000000, 0.25f);
-                // vier Seiten: Band mit Rändern und niedrige, gestufte Zacken
+                int trim = d;
                 for (int side = 0; side < 4; side++) {
                     b.flush(m, out);
                     m.pushPose();
                     m.rotateDegrees(Axis.YP, side * 90f);
-                    b.box(l, -4.8f, -9.6f, -4.8f, 9.6f, 1.6f, 0.7f, a);
-                    b.box(l, -4.9f, -8.3f, -4.9f, 9.8f, 0.5f, 0.8f, dark);
-                    b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 0.4f, 0.8f, shine);
-                    // Zacken: Ecke, Mitte
-                    b.box(l, -4.8f, -10.6f, -4.8f, 1.6f, 0.9f, 0.7f, a);
-                    b.box(l, -4.8f, -11.3f, -4.8f, 0.8f, 0.7f, 0.7f, shine);
-                    b.box(l, -1.4f, -10.5f, -4.8f, 2.8f, 0.8f, 0.7f, a);
-                    b.box(l, -0.7f, -11.2f, -4.8f, 1.4f, 0.7f, 0.7f, a);
-                    b.box(GLOW, -0.35f, -11.8f, -4.8f, 0.7f, 0.7f, 0.7f, shine);
-                    // Edelsteine
-                    b.box(GLOW, -0.8f, -9.5f, -5.1f, 1.6f, 1.1f, 0.4f, x);
-                    b.box(GLOW, -3.2f, -9.2f, -5.0f, 0.7f, 0.7f, 0.3f, 0xFF3B55);
-                    b.box(GLOW, 2.5f, -9.2f, -5.0f, 0.7f, 0.7f, 0.3f, 0xFF3B55);
+                    b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 1.7f, 0.8f, a);
+                    b.box(l, -5.0f, -8.4f, -5.0f, 10f, 0.5f, 0.9f, trim);
+                    b.box(l, -5.0f, -9.9f, -5.0f, 10f, 0.4f, 0.9f, trim);
+                    for (float cx : new float[]{-3.6f, 0f, 3.6f}) {
+                        b.box(l, cx - 1.1f, -11.2f, -4.9f, 2.2f, 1.4f, 0.8f, a);
+                        b.box(l, cx - 0.7f, -12.3f, -4.8f, 1.4f, 1.2f, 0.6f, a);
+                        b.box(l, cx - 0.35f, -13.2f, -4.7f, 0.7f, 1.0f, 0.5f, a);
+                        b.box(GLOW, cx - 0.3f, -13.9f, -4.75f, 0.6f, 0.6f, 0.6f, x);
+                    }
+                    b.box(GLOW, -0.9f, -9.3f, -5.15f, 1.8f, 0.9f, 0.4f, x);
+                    b.box(GLOW, -3.5f, -9.1f, -5.1f, 0.8f, 0.6f, 0.3f, x);
+                    b.box(GLOW, 2.7f, -9.1f, -5.1f, 0.8f, 0.6f, 0.3f, x);
                     b.flush(m, out);
                     m.popPose();
                 }

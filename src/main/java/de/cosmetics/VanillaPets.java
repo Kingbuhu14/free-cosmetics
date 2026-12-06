@@ -40,6 +40,7 @@ public final class VanillaPets {
     public static void cat(PoseStack m, SubmitNodeCollector out, String name, float time) {
         Identifier t = tex(name);
         float sway = Mth.sin(time * 0.1f) * 8f;
+        float a = Mth.sin(time * 0.7f) * 45f * Cosmetics.speed;
         m.pushPose();
         m.translate(0, -24f / 16f * 0.8f, 0);
         m.scale(0.8f, 0.8f, 0.8f);
@@ -59,18 +60,20 @@ public final class VanillaPets {
         });
         m.popPose();
         part(m, out, t, 0, 12, -10, 90, -2, 3, -8, 4, 16, 6, 20, 0);
-        part(m, out, t, 0, 15, 8, 51.5f, -0.5f, 0, 0, 1, 8, 1, 0, 15);
-        part(m, out, t, 0, 20, 14, sway, -0.5f, 0, 0, 1, 8, 1, 4, 15);
-        part(m, out, t, 1.1f, 18, 5, 0, -1, 0, 1, 2, 6, 2, 8, 13);
-        part(m, out, t, -1.1f, 18, 5, 0, -1, 0, 1, 2, 6, 2, 8, 13);
-        part(m, out, t, 1.2f, 14.1f, -5, 0, -1, 0, 0, 2, 10, 2, 40, 0);
-        part(m, out, t, -1.2f, 14.1f, -5, 0, -1, 0, 0, 2, 10, 2, 40, 0);
+        // Schwanz: kurz, nach hinten und am Ende leicht nach oben gebogen
+        part(m, out, t, 0, 15, 8, 100, -0.5f, 0, 0, 1, 6, 1, 0, 15);
+        part(m, out, t, 0, 14, 13.9f, 140 + sway, -0.5f, 0, 0, 1, 5, 1, 4, 15);
+        part(m, out, t, 1.1f, 18, 5, -a, -1, 0, 1, 2, 6, 2, 8, 13);
+        part(m, out, t, -1.1f, 18, 5, a, -1, 0, 1, 2, 6, 2, 8, 13);
+        part(m, out, t, 1.2f, 14.1f, -5, a, -1, 0, 0, 2, 10, 2, 40, 0);
+        part(m, out, t, -1.2f, 14.1f, -5, -a, -1, 0, 0, 2, 10, 2, 40, 0);
         m.popPose();
     }
 
     public static void wolf(PoseStack m, SubmitNodeCollector out, String name, float time) {
         Identifier t = tex(name);
         float wag = Mth.sin(time * 0.5f) * 12f;
+        float a = Mth.sin(time * 0.7f) * 45f * Cosmetics.speed;
         m.pushPose();
         m.translate(0, -24f / 16f * 0.8f, 0);
         m.scale(0.8f, 0.8f, 0.8f);
@@ -88,10 +91,10 @@ public final class VanillaPets {
         m.popPose();
         part(m, out, t, 0, 14, 2, 90, -3, -2, -3, 6, 9, 6, 18, 14);
         part(m, out, t, -1, 14, -3, 90, -3, -3, -3, 8, 6, 7, 21, 0);
-        part(m, out, t, -2.5f, 16, 7, 0, 0, 0, -1, 2, 8, 2, 0, 18);
-        part(m, out, t, 0.5f, 16, 7, 0, 0, 0, -1, 2, 8, 2, 0, 18);
-        part(m, out, t, -2.5f, 16, -4, 0, 0, 0, -1, 2, 8, 2, 0, 18);
-        part(m, out, t, 0.5f, 16, -4, 0, 0, 0, -1, 2, 8, 2, 0, 18);
+        part(m, out, t, -2.5f, 16, 7, a, 0, 0, -1, 2, 8, 2, 0, 18);
+        part(m, out, t, 0.5f, 16, 7, -a, 0, 0, -1, 2, 8, 2, 0, 18);
+        part(m, out, t, -2.5f, 16, -4, -a, 0, 0, -1, 2, 8, 2, 0, 18);
+        part(m, out, t, 0.5f, 16, -4, a, 0, 0, -1, 2, 8, 2, 0, 18);
         // Schwanz wedelt seitlich
         m.pushPose();
         m.translate(-1f / 16f, 12f / 16f, 8f / 16f);

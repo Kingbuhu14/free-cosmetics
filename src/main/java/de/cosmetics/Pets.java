@@ -153,16 +153,16 @@ public final class Pets {
         b.box(l, -0.2f, y - 6, -3.4f, 0.4f, 0.5f, 0.4f, 0xC87C0A);
         b.box(l, -1.6f, y + 0.4f, 1.8f, 3.2f, 1.8f, 0.8f, dark);
         b.flush(m, out);
-        float flap = 18 + Mth.sin(time * 0.45f) * 28;
+        float flap = 6 + (Mth.sin(time * 0.45f) * 0.5f + 0.5f) * 22;
         for (int s : new int[]{-1, 1}) {
             m.pushPose();
-            m.translate(s * 2.7f / 16f, (y - 4.6f) / 16f, 0);
+            m.translate(s * 2.8f / 16f, (y - 4.8f) / 16f, 0);
             m.rotateDegrees(Axis.ZP, -s * flap);
-            for (int i = 0; i < 4; i++) {
-                float w = 1.1f;
-                b.box(l, s > 0 ? i * w : -(i + 1) * w, i * 0.35f, -1.4f + i * 0.2f, w, 4.4f - i * 0.8f, 2.6f - i * 0.3f,
-                        i % 2 == 0 ? fur : dark);
-            }
+            float x0 = s > 0 ? 0 : -1.3f;
+            b.box(l, x0, 0, -1.8f, 1.3f, 4.2f, 3.6f, fur);
+            for (int i = 0; i < 4; i++)
+                b.box(l, x0 + (s > 0 ? 0.05f : -0.05f), 3.6f, -1.8f + i * 0.9f, 1.2f, 1.6f + i * 0.6f, 0.9f,
+                        i % 2 == 0 ? dark : fur);
             b.flush(m, out);
             m.popPose();
         }
