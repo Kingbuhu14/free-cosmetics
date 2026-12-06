@@ -171,6 +171,34 @@ public final class Cosmetics {
     private static void hat(PoseStack m, SubmitNodeCollector out, Brush b, int l, Item it, float time) {
         int a = it.c1(), d = it.c2(), x = it.c3();
         switch (it.type()) {
+            case "halo" -> {
+                float bob = Mth.sin(time * 0.1f) * 0.6f;
+                ring(b, GLOW, -13f + bob, 0.7f, 0.6f, a);
+                ring(b, GLOW, -13.4f + bob, 0.3f, 0.35f, d);
+            }
+            case "pirate" -> {
+                b.box(l, -4.6f, -9f, -4.6f, 9.2f, 2f, 9.2f, a);
+                b.box(l, -7f, -10.5f, -3f, 14f, 2.2f, 6f, a);
+                b.box(l, -5f, -12.5f, -3.5f, 10f, 2.4f, 7f, a);
+                b.box(l, -1f, -11.6f, -3.9f, 2f, 1.8f, 0.4f, d);
+                b.box(l, -2.2f, -11f, -4f, 4.4f, 0.5f, 0.3f, d);
+                b.box(l, -4.8f, -9.5f, -4.7f, 9.6f, 0.6f, 0.2f, x);
+            }
+            case "chef" -> {
+                b.box(l, -4.5f, -9.2f, -4.5f, 9f, 2f, 9f, d);
+                b.box(l, -5f, -13f, -5f, 10f, 4f, 10f, a);
+                b.box(l, -4f, -16f, -4f, 8f, 3.4f, 8f, a);
+                b.box(l, -5.4f, -14.5f, -2f, 1f, 3f, 4f, a);
+                b.box(l, 4.4f, -14.5f, -2f, 1f, 3f, 4f, a);
+            }
+            case "knight" -> {
+                b.box(l, -4.7f, -9.5f, -4.7f, 9.4f, 5f, 9.4f, a);
+                b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 1.2f, 9.8f, d);
+                b.box(l, -3.8f, -6f, -5f, 7.6f, 0.8f, 0.4f, 0x0E0E12);
+                b.box(l, -0.4f, -9.8f, -5f, 0.8f, 5.5f, 0.4f, d);
+                b.box(l, -0.8f, -13f, -2f, 1.6f, 3.5f, 5f, x);
+                b.box(l, -0.8f, -15f, 1.5f, 1.6f, 3f, 3f, x);
+            }
             case "tophat" -> {
                 b.box(l, -6, -9, -6, 12, 1, 12, d);
                 b.box(l, -4, -16, -4, 8, 7, 8, a);
@@ -322,6 +350,39 @@ public final class Cosmetics {
                 b.box(l, -3, 0.5f, -4.8f, 6, 2, 0.8f, d);
                 b.box(l, -1.5f, 2.5f, -4.8f, 3, 1.5f, 0.8f, a);
             }
+            case "shades" -> {
+                b.box(l, -4.2f, -4.9f, -4.8f, 3.8f, 2.4f, 0.5f, a);
+                b.box(l, 0.4f, -4.9f, -4.8f, 3.8f, 2.4f, 0.5f, a);
+                b.box(l, -0.4f, -4.6f, -4.8f, 0.8f, 0.6f, 0.5f, a);
+                b.box(GLOW, -3.6f, -4.5f, -5.05f, 1.2f, 0.4f, 0.2f, 0x9AA6FF);
+                b.box(GLOW, 1f, -4.5f, -5.05f, 1.2f, 0.4f, 0.2f, 0x9AA6FF);
+                b.box(l, -4.6f, -4.8f, -4.6f, 0.5f, 0.6f, 4f, d);
+                b.box(l, 4.1f, -4.8f, -4.6f, 0.5f, 0.6f, 4f, d);
+            }
+            case "hearts" -> {
+                for (int s : new int[]{-1, 1}) {
+                    float cx = s * 2f;
+                    b.box(GLOW, cx - 1.6f, -4.9f, -4.9f, 1.3f, 1.5f, 0.5f, a);
+                    b.box(GLOW, cx + 0.3f, -4.9f, -4.9f, 1.3f, 1.5f, 0.5f, a);
+                    b.box(GLOW, cx - 1.6f, -3.6f, -4.9f, 3.2f, 1f, 0.5f, a);
+                    b.box(GLOW, cx - 0.7f, -2.7f, -4.9f, 1.4f, 0.8f, 0.5f, d);
+                }
+                b.box(l, -0.5f, -4.4f, -4.8f, 1f, 0.5f, 0.5f, a);
+            }
+            case "monocle" -> {
+                b.box(l, 0.3f, -5.4f, -4.9f, 3.6f, 0.5f, 0.4f, a);
+                b.box(l, 0.3f, -2.7f, -4.9f, 3.6f, 0.5f, 0.4f, a);
+                b.box(l, 0.3f, -5.4f, -4.9f, 0.5f, 3.2f, 0.4f, a);
+                b.box(l, 3.4f, -5.4f, -4.9f, 0.5f, 3.2f, 0.4f, a);
+                b.box(GLOW, 0.8f, -4.9f, -4.8f, 2.6f, 2.2f, 0.2f, d);
+                b.box(l, 3.6f, -2.5f, -4.9f, 0.35f, 5f, 0.3f, a);
+            }
+            case "fangs" -> {
+                b.box(l, -1.9f, -1.2f, -4.8f, 1f, 1.8f, 0.4f, a);
+                b.box(l, 0.9f, -1.2f, -4.8f, 1f, 1.8f, 0.4f, a);
+                b.box(l, -1.9f, 0.6f, -4.8f, 1f, 0.5f, 0.4f, d);
+                b.box(l, 0.9f, 0.6f, -4.8f, 1f, 0.5f, 0.4f, d);
+            }
             case "nose" -> b.box(l, -1, -3.8f, -5.6f, 2, 2, 1.6f, a);
             case "patch" -> {
                 b.box(l, -3.6f, -5, -4.6f, 3, 2.6f, 0.4f, a);
@@ -355,6 +416,34 @@ public final class Cosmetics {
                     float size = 1.5f + Mth.sin(i / 13f * 3f) * 1.8f;
                     b.box(l, sway - size / 2, 10.5f - i * i * 0.035f, 2 + i * 0.85f, size, size, 1.1f, i > 10 ? d : a);
                 }
+            }
+            case "quiver" -> {
+                b.box(l, -1.5f, 1f, 2.3f, 3.2f, 9f, 2.6f, a);
+                b.box(l, -1.7f, 0.6f, 2.2f, 3.6f, 1f, 2.8f, d);
+                for (int i = 0; i < 3; i++) {
+                    b.box(l, -1f + i * 1.1f, -2f - i * 0.4f, 3.2f, 0.4f, 3.2f, 0.4f, x);
+                    b.box(l, -1.2f + i * 1.1f, -3.2f - i * 0.4f, 3.1f, 0.8f, 1.2f, 0.6f, 0xD3212C);
+                }
+                b.box(l, -4.4f, 1.2f, -2.5f, 0.6f, 0.6f, 0.2f, d);
+            }
+            case "shield" -> {
+                b.box(l, -4f, 1.5f, 2.3f, 8f, 9f, 1.2f, a);
+                b.box(l, -3f, 10.5f, 2.3f, 6f, 1.5f, 1.2f, a);
+                b.box(l, -1.5f, 12f, 2.3f, 3f, 1f, 1.2f, a);
+                b.box(l, -4.3f, 1.2f, 2.2f, 8.6f, 0.7f, 1.4f, d);
+                b.box(l, -4.3f, 1.2f, 2.2f, 0.7f, 9.5f, 1.4f, d);
+                b.box(l, 3.6f, 1.2f, 2.2f, 0.7f, 9.5f, 1.4f, d);
+                b.box(GLOW, -0.6f, 3f, 3.5f, 1.2f, 7f, 0.4f, x);
+                b.box(GLOW, -2.5f, 5.2f, 3.5f, 5f, 1.2f, 0.4f, x);
+            }
+            case "guitar" -> {
+                float sw = Mth.sin(time * 0.1f) * 0.4f;
+                b.box(l, -3.2f + sw, 7f, 2.3f, 6.4f, 6.5f, 1.4f, a);
+                b.box(l, -2.4f + sw, 3.6f, 2.3f, 4.8f, 4f, 1.4f, a);
+                b.box(l, -0.8f + sw, 8.8f, 3.6f, 1.6f, 1.6f, 0.4f, 0x15151A);
+                b.box(l, -0.5f + sw, -3f, 2.4f, 1f, 7f, 1f, d);
+                b.box(l, -0.8f + sw, -4.4f, 2.3f, 1.6f, 1.6f, 1.2f, x);
+                b.box(l, -3f, 0.5f, 2.1f, 6f, 0.35f, 0.3f, 0x25252E);
             }
             case "jetpack" -> {
                 for (int s : new int[]{-1, 1}) {

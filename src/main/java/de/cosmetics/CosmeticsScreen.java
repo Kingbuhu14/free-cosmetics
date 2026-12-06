@@ -89,6 +89,16 @@ public class CosmeticsScreen extends Screen {
         button("▲ Höher", 52, y, 52, true, () -> move(1));
         button("▼ Tiefer", 106, y, 52, true, () -> move(-1));
         button("Reset", 160, y, 38, true, () -> move(-Wardrobe.height[tab]));
+        button("Zufall", 200, y, 42, true, () -> {
+            java.util.Random r = new java.util.Random();
+            for (int i = 0; i < Wardrobe.SLOTS.length; i++) {
+                int n = Wardrobe.ITEMS.get(i).size();
+                Wardrobe.selected[i] = r.nextInt(3) == 0 ? 0 : r.nextInt(n);
+                Wardrobe.color[i] = r.nextBoolean() ? 0 : 1 + r.nextInt(9);
+            }
+            Wardrobe.save();
+            rebuildWidgets();
+        });
         addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
                 .pos(width - 66, y).size(60, 20).build());
         addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 90));

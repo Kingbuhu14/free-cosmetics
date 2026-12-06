@@ -84,6 +84,10 @@ public final class Wardrobe {
         add(HATS, "Hasenohren", "bunny", 0xF4F4F4, 0xFFB3CF, 0);
         add(HATS, "Cowboyhut", "cowboy", 0x8A5A2E, 0x5E371C, 0xF2C230);
         add(HATS, "Santa", "santa", 0xD3212C, 0xFFFFFF, 0);
+        add(HATS, "Heiligenschein", "halo", 0xFFE45C, 0xFFFFFF, 0);
+        add(HATS, "Piratenhut", "pirate", 0x1B1B22, 0xE8E8E8, 0xC9A227);
+        add(HATS, "Kochmütze", "chef", 0xFFFFFF, 0xE6E6EE, 0);
+        add(HATS, "Ritterhelm", "knight", 0x9AA0AA, 0x5A606A, 0xD3212C);
 
         add(WINGS, "Engel", "feather", 0xFFFFFF, 0xE3F1FF, 0x9CCBF5);
         add(WINGS, "Drache", "dragon", 0x3A0A12, 0xB3182B, 0xFF5A36);
@@ -102,11 +106,18 @@ public final class Wardrobe {
         add(FACE, "Bart", "beard", 0xDDDDDD, 0xBBBBBB, 0);
         add(FACE, "Clownsnase", "nose", 0xFF2A2A, 0, 0);
         add(FACE, "Augenklappe", "patch", 0x101014, 0, 0);
+        add(FACE, "Sonnenbrille", "shades", 0x15151A, 0x2A2A38, 0);
+        add(FACE, "Herzbrille", "hearts", 0xFF3B7A, 0xFF8FB5, 0);
+        add(FACE, "Monokel", "monocle", 0xC9A227, 0xBFEFFF, 0);
+        add(FACE, "Vampirzähne", "fangs", 0xFFFFFF, 0xC62839, 0);
 
         add(BACK, "Cape", "cape", 0x25252E, 0x0E0E12, 0xC62839);
         add(BACK, "Rucksack", "backpack", 0x7A4A28, 0x94603A, 0xF2C230);
         add(BACK, "Schwanz", "tail", 0xE8741E, 0xFFF1E0, 0);
         add(BACK, "Jetpack", "jetpack", 0x9AA0AA, 0x5A606A, 0xFF8A00);
+        add(BACK, "Köcher", "quiver", 0x6E4424, 0x94603A, 0xE8E8E8);
+        add(BACK, "Schild", "shield", 0x2E6BE6, 0xC0C6D0, 0xFFC928);
+        add(BACK, "Gitarre", "guitar", 0xC8561E, 0x6E3410, 0xF2E6C8);
 
         add(AURA, "Nobel", "noble", 0x25252E, 0xC62839, 0xFFC928);
         add(AURA, "Flammen", "rise", 0xFF8A00, 0xFFD23F, 0xE8321E);

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "freecosmetics",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "name": "Free Cosmetics",
   "environment": "client",
   "entrypoints": {
