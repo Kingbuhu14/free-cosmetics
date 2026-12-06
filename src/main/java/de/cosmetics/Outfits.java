@@ -69,7 +69,7 @@ public final class Outfits {
                 for (int k = 0; k < items.size(); k++)
                     if (items.get(k).name().equals(p[2])) saved[i].selected()[s] = k;
                 saved[i].color()[s] = Wardrobe.fixColor(Integer.parseInt(p[3]));
-                saved[i].height()[s] = Math.clamp(Integer.parseInt(p[4]), -12, 12);
+                saved[i].height()[s] = Wardrobe.clampH(s, Integer.parseInt(p[4]));
             }
         } catch (IOException | NumberFormatException e) {
             System.err.println("[FreeCosmetics] Outfits laden fehlgeschlagen: " + e.getMessage());

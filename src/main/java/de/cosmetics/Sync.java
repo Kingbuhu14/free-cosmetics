@@ -208,7 +208,7 @@ public final class Sync {
                 } catch (NumberFormatException ignored) {
                 }
             }
-            look.height()[s] = Math.clamp(one.get(2).getAsInt(), -12, 12);
+            look.height()[s] = Wardrobe.clampH(s, one.get(2).getAsInt());
         }
         return look;
     }

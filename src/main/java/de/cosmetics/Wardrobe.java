@@ -65,6 +65,10 @@ public final class Wardrobe {
     public static final int[] selected = new int[SLOTS.length];
     public static final int[] color = new int[SLOTS.length];
     public static final int[] height = new int[SLOTS.length];
+    /** Erlaubter Höhenbereich je Slot, damit nichts absurd weit weg sitzt. */
+    private static final int[] MIN = {-1, -6, -2, -6, -12, -1, -4};
+    private static final int[] MAX = {10, 6, 2, 6, 12, 6, 12};
+    public static int clampH(int slot, int v) { return Math.clamp(v, MIN[slot], MAX[slot]); }
 
     static {
         for (int i = 0; i < SLOTS.length; i++) {
@@ -188,7 +192,7 @@ public final class Wardrobe {
                 if (slot < 0 || slot >= SLOTS.length) continue;
                 for (int i = 0; i < ITEMS.get(slot).size(); i++)
                     if (ITEMS.get(slot).get(i).name().equals(p[1])) selected[slot] = i;
-                height[slot] = Math.clamp(Integer.parseInt(p[2]), -12, 12);
+                height[slot] = clampH(slot, Integer.parseInt(p[2]));
                 if (p.length > 3) color[slot] = fixColor(Integer.parseInt(p[3]));
             }
         } catch (IOException | NumberFormatException e) {

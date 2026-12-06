@@ -548,7 +548,7 @@ public final class Cosmetics {
     private static void headband(Brush b, int l, Item it, float time) {
         if (it.type().equals("none")) return;
         int a = it.c1(), d = it.c2(), x = it.c3();
-        ring(b, l, -7.4f, 1.6f, 0f, a);
+        ring(b, l, -7.4f, 1.6f, 0.12f, a);
         switch (it.type()) {
             case "ninja" -> {
                 b.box(l, -2.6f, -7.7f, -4.95f, 5.2f, 2.2f, 0.4f, d);
@@ -560,10 +560,10 @@ public final class Cosmetics {
                 ring(b, l, -6.05f, 0.3f, 0.08f, x);
             }
             case "bandana" -> {
-                b.box(l, -4.5f, -8.6f, -4.5f, 9f, 1.4f, 9f, a);
+                b.box(l, -4.9f, -9f, -4.9f, 9.8f, 1.8f, 9.8f, a);
                 for (int i = -3; i <= 3; i += 2)
                     for (int j = -3; j <= 3; j += 2)
-                        if (((i + j) / 2) % 2 == 0) b.box(l, i - 0.5f, -8.8f, j - 0.5f, 1f, 0.25f, 1f, d);
+                        if (((i + j) / 2) % 2 == 0) b.box(l, i - 0.5f, -9.25f, j - 0.5f, 1f, 0.25f, 1f, d);
                 ring(b, l, -6.2f, 0.45f, 0.08f, x);
                 tails(b, l, a, time, 5);
             }

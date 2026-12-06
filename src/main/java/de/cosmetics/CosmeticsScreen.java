@@ -120,7 +120,7 @@ public class CosmeticsScreen extends Screen {
     }
 
     private void move(int by) {
-        Wardrobe.height[tab] = Math.clamp(Wardrobe.height[tab] + by, -12, 12);
+        Wardrobe.height[tab] = Wardrobe.clampH(tab, Wardrobe.height[tab] + by);
         Wardrobe.save();
     }
 
