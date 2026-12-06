@@ -176,8 +176,14 @@ public final class Sync {
         JsonArray all = new JsonArray();
         for (int s = 0; s < Wardrobe.SLOTS.length; s++) {
             JsonArray one = new JsonArray();
-            one.add(Wardrobe.get(s).name());
-            one.add(Wardrobe.color[s]);
+            String nm = Wardrobe.get(s).name();
+            int col = Wardrobe.color[s];
+            if (col >= Wardrobe.FLAG) { // eigene Farbe als #rrggbb im Namen, damit der Dienst gleich bleibt
+                nm += "#" + String.format("%06x", col & 0xFFFFFF);
+                col = 0;
+            }
+            one.add(nm);
+            one.add(col);
             one.add(Wardrobe.height[s]);
             all.add(one);
         }
@@ -189,10 +195,19 @@ public final class Sync {
         Wardrobe.Look look = new Wardrobe.Look(new int[n], new int[n], new int[n]);
         for (int s = 0; s < Math.min(n, all.size()); s++) {
             JsonArray one = all.get(s).getAsJsonArray();
+            String raw = one.get(0).getAsString();
+            int hash = raw.indexOf('#');
+            String name = hash < 0 ? raw : raw.substring(0, hash);
             var items = Wardrobe.ITEMS.get(s);
             for (int i = 0; i < items.size(); i++)
-                if (items.get(i).name().equals(one.get(0).getAsString())) look.selected()[s] = i;
-            look.color()[s] = Math.clamp(one.get(1).getAsInt(), 0, Wardrobe.RGB);
+                if (items.get(i).name().equals(name)) look.selected()[s] = i;
+            look.color()[s] = Wardrobe.fixColor(one.get(1).getAsInt());
+            if (hash >= 0) {
+                try {
+                    look.color()[s] = Wardrobe.FLAG | (Integer.parseInt(raw.substring(hash + 1), 16) & 0xFFFFFF);
+                } catch (NumberFormatException ignored) {
+                }
+            }
             look.height()[s] = Math.clamp(one.get(2).getAsInt(), -12, 12);
         }
         return look;

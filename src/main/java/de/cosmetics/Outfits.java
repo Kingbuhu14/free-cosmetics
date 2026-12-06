@@ -68,7 +68,7 @@ public final class Outfits {
                 List<Wardrobe.Item> items = Wardrobe.ITEMS.get(s);
                 for (int k = 0; k < items.size(); k++)
                     if (items.get(k).name().equals(p[2])) saved[i].selected()[s] = k;
-                saved[i].color()[s] = Math.clamp(Integer.parseInt(p[3]), 0, Wardrobe.RGB);
+                saved[i].color()[s] = Wardrobe.fixColor(Integer.parseInt(p[3]));
                 saved[i].height()[s] = Math.clamp(Integer.parseInt(p[4]), -12, 12);
             }
         } catch (IOException | NumberFormatException e) {

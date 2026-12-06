@@ -42,7 +42,7 @@ public final class Cosmetics {
         }
 
         part(m, null, look.height()[AURA]);
-        aura(b, look.item(AURA, time), time);
+        aura(b, look.item(AURA, time), time, look.color()[AURA] == RGB);
         b.flush(m, out);
         m.popPose();
 
@@ -53,8 +53,8 @@ public final class Cosmetics {
             m.popPose();
         }
 
-        part(m, null, look.height()[EXTRA]);
-        extra(b, light, look.item(EXTRA, time), time);
+        part(m, head, look.height()[EXTRA]);
+        headband(b, light, look.item(EXTRA, time), time);
         b.flush(m, out);
         m.popPose();
     }
@@ -152,6 +152,11 @@ public final class Cosmetics {
         m.pushPose();
         m.translate(side / 16f, 3f / 16f, 2.8f / 16f);
         m.rotateDegrees(Axis.YP, -side * (26f + beat * (fast ? 26f : 15f)));
+        if (Smooth.handles(it.type())) {
+            Smooth.draw(m, out, light, it, side, lag);
+            m.popPose();
+            return;
+        }
         float s = 0.43f;
         for (Strip strip : WING_CACHE.computeIfAbsent(it.type(), Cosmetics::buildWing)) {
             float u = strip.col() / (float) (COLS - 1);
@@ -208,23 +213,23 @@ public final class Cosmetics {
                 b.box(GLOW, 5.9f, -4 - pulse, -1, 0.4f, pulse * 2, 2, x);
             }
             case "crown" -> {
-                int trim = d;
+                float lum = (((a >> 16) & 255) + ((a >> 8) & 255) + (a & 255)) / 765f;
+                int shine = mix(a, 0xFFFFFF, 0.9f * lum * lum), dark = mix(d, 0x000000, 0.25f);
                 for (int side = 0; side < 4; side++) {
                     b.flush(m, out);
                     m.pushPose();
                     m.rotateDegrees(Axis.YP, side * 90f);
-                    b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 1.7f, 0.8f, a);
-                    b.box(l, -5.0f, -8.4f, -5.0f, 10f, 0.5f, 0.9f, trim);
-                    b.box(l, -5.0f, -9.9f, -5.0f, 10f, 0.4f, 0.9f, trim);
-                    for (float cx : new float[]{-3.6f, 0f, 3.6f}) {
-                        b.box(l, cx - 1.1f, -11.2f, -4.9f, 2.2f, 1.4f, 0.8f, a);
-                        b.box(l, cx - 0.7f, -12.3f, -4.8f, 1.4f, 1.2f, 0.6f, a);
-                        b.box(l, cx - 0.35f, -13.2f, -4.7f, 0.7f, 1.0f, 0.5f, a);
-                        b.box(GLOW, cx - 0.3f, -13.9f, -4.75f, 0.6f, 0.6f, 0.6f, x);
-                    }
-                    b.box(GLOW, -0.9f, -9.3f, -5.15f, 1.8f, 0.9f, 0.4f, x);
-                    b.box(GLOW, -3.5f, -9.1f, -5.1f, 0.8f, 0.6f, 0.3f, x);
-                    b.box(GLOW, 2.7f, -9.1f, -5.1f, 0.8f, 0.6f, 0.3f, x);
+                    b.box(l, -4.8f, -9.6f, -4.8f, 9.6f, 1.6f, 0.7f, a);
+                    b.box(l, -4.9f, -8.3f, -4.9f, 9.8f, 0.5f, 0.8f, dark);
+                    b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 0.4f, 0.8f, shine);
+                    b.box(l, -4.8f, -10.6f, -4.8f, 1.6f, 0.9f, 0.7f, a);
+                    b.box(l, -4.8f, -11.3f, -4.8f, 0.8f, 0.7f, 0.7f, shine);
+                    b.box(l, -1.4f, -10.5f, -4.8f, 2.8f, 0.8f, 0.7f, a);
+                    b.box(l, -0.7f, -11.2f, -4.8f, 1.4f, 0.7f, 0.7f, a);
+                    b.box(GLOW, -0.35f, -11.8f, -4.8f, 0.7f, 0.7f, 0.7f, shine);
+                    b.box(GLOW, -0.8f, -9.5f, -5.1f, 1.6f, 1.1f, 0.4f, x);
+                    b.box(GLOW, -3.2f, -9.2f, -5.0f, 0.7f, 0.7f, 0.3f, x);
+                    b.box(GLOW, 2.5f, -9.2f, -5.0f, 0.7f, 0.7f, 0.3f, x);
                     b.flush(m, out);
                     m.popPose();
                 }
@@ -365,7 +370,16 @@ public final class Cosmetics {
         }
     }
 
-    private static void aura(Brush b, Item it, float time) {
+    private static int cc(boolean rgb, int col, float y, int i) {
+        if (!rgb) return col;
+        // unten Rot, nach oben einmal durch den Regenbogen; gleiche Höhe = fast gleiche Farbe
+        float frac = Mth.clamp((24f - y) / 36f, 0f, 1f);
+        float sat = Mth.clamp(0.8f + 0.18f * Mth.sin(i * 1.7f), 0f, 1f);
+        float val = Mth.clamp(0.88f + 0.12f * Mth.sin(i * 2.3f), 0f, 1f);
+        return hsv(frac * 0.82f, sat, val);
+    }
+
+    private static void aura(Brush b, Item it, float time, boolean rgb) {
         if (it.type().equals("none")) return;
         int[] c = {it.c1(), it.c2(), it.c3()};
         int[] rainbow = {0xFF3B55, 0xFF8A00, 0xFFE23D, 0x35D07A, 0x2E9BFF, 0xA65CFF};
@@ -390,10 +404,10 @@ public final class Cosmetics {
                 case "hearts" -> {
                     if (i >= 10) continue;
                     y = 20 - p * 30;
-                    b.box(GLOW, x - 1.4f, y, z, 1.2f, 1.2f, 0.8f, col);
-                    b.box(GLOW, x + 0.2f, y, z, 1.2f, 1.2f, 0.8f, col);
-                    b.box(GLOW, x - 1.4f, y + 1, z, 2.8f, 1, 0.8f, col);
-                    b.box(GLOW, x - 0.6f, y + 2, z, 1.2f, 0.8f, 0.8f, col);
+                    b.box(GLOW, x - 1.4f, y, z, 1.2f, 1.2f, 0.8f, cc(rgb, col, y, i));
+                    b.box(GLOW, x + 0.2f, y, z, 1.2f, 1.2f, 0.8f, cc(rgb, col, y, i));
+                    b.box(GLOW, x - 1.4f, y + 1, z, 2.8f, 1, 0.8f, cc(rgb, col, y, i));
+                    b.box(GLOW, x - 0.6f, y + 2, z, 1.2f, 0.8f, 0.8f, cc(rgb, col, y, i));
                     continue;
                 }
                 case "spiral" -> {
@@ -410,8 +424,8 @@ public final class Cosmetics {
                 case "bolt" -> {
                     if (((int) (time * 0.5f) + i) % 4 != 0) continue;
                     y = (i % 12) * 3 - 8;
-                    b.box(GLOW, x, y, z, 0.5f, 2.5f, 0.5f, col);
-                    b.box(GLOW, x + 0.5f, y + 2, z, 0.5f, 2.5f, 0.5f, col);
+                    b.box(GLOW, x, y, z, 0.5f, 2.5f, 0.5f, cc(rgb, col, y, i));
+                    b.box(GLOW, x + 0.5f, y + 2, z, 0.5f, 2.5f, 0.5f, cc(rgb, col, y, i));
                     continue;
                 }
                 case "ring" -> {
@@ -422,64 +436,52 @@ public final class Cosmetics {
                 }
                 default -> { continue; }
             }
-            b.box(GLOW, x - s / 2, y, z - s / 2, s, s, s, col);
+            b.box(GLOW, x - s / 2, y, z - s / 2, s, s, s, cc(rgb, col, y, i));
         }
     }
 
-    private static void extra(Brush b, int l, Item it, float time) {
+    private static void ring(Brush b, int l, float y, float h, float pad, int c) {
+        b.box(l, -4.55f - pad, y, -4.55f - pad, 9.1f + 2 * pad, h, 0.6f + 2 * pad, c);
+        b.box(l, -4.55f - pad, y, 3.95f - pad, 9.1f + 2 * pad, h, 0.6f + 2 * pad, c);
+        b.box(l, -4.55f - pad, y, -3.95f, 0.6f + 2 * pad, h, 7.9f, c);
+        b.box(l, 3.95f - pad, y, -3.95f, 0.6f + 2 * pad, h, 7.9f, c);
+    }
+
+    private static void tails(Brush b, int l, int c, float time, int n) {
+        b.box(l, -1, -7.2f, 4.0f, 2, 2, 1.1f, c);
+        for (int s : new int[]{-1, 1})
+            for (int i = 0; i < n; i++) {
+                float sw = Mth.sin(time * 0.16f - i * 0.5f) * i * 0.28f;
+                b.box(l, s * 0.9f - 0.6f + sw, -6.6f + i * 1.15f, 4.4f + i * 0.35f, 1.2f, 1.2f, 0.5f, c);
+            }
+    }
+
+    private static void headband(Brush b, int l, Item it, float time) {
+        if (it.type().equals("none")) return;
         int a = it.c1(), d = it.c2(), x = it.c3();
-        float bob = Mth.sin(time * 0.1f) * 0.9f;
+        ring(b, l, -7.4f, 1.6f, 0f, a);
         switch (it.type()) {
-            case "halo" -> {
-                float y = -22 + bob;
-                b.box(GLOW, -4, y, -4, 8, 1, 1, a);
-                b.box(GLOW, -4, y, 3, 8, 1, 1, a);
-                b.box(GLOW, -4, y, -3, 1, 1, 6, d);
-                b.box(GLOW, 3, y, -3, 1, 1, 6, d);
+            case "ninja" -> {
+                b.box(l, -2.6f, -7.7f, -4.95f, 5.2f, 2.2f, 0.4f, d);
+                b.box(GLOW, -0.5f, -7.1f, -5.25f, 1f, 1.2f, 0.25f, x);
+                tails(b, l, a, time, 6);
             }
-            case "drone" -> {
-                float y = -8 + bob;
-                b.box(l, 9, y, -2, 4, 2.5f, 4, a);
-                b.box(GLOW, 10, y + 0.7f, -2.3f, 2, 1, 0.4f, x);
-                float spin = Math.abs(Mth.sin(time * 1.3f)) * 2 + 1;
-                for (int s : new int[]{-1, 1}) {
-                    b.box(l, 11 + s * 3 - 0.3f, y - 1, -0.3f, 0.6f, 1.5f, 0.6f, d);
-                    b.box(l, 11 + s * 3 - spin, y - 1.4f, -0.4f, spin * 2, 0.4f, 0.8f, 0xCCCCCC);
-                }
+            case "sport" -> {
+                ring(b, l, -6.95f, 0.45f, 0.08f, d);
+                ring(b, l, -6.05f, 0.3f, 0.08f, x);
             }
-            case "ghost" -> {
-                float y = -8 + bob * 1.5f;
-                b.box(GLOW, -14, y, -2, 5, 5, 4, a);
-                for (int i = 0; i < 3; i++) b.box(GLOW, -14 + i * 2, y + 5, -2, 1, 1.2f, 4, a);
-                b.box(l, -13, y + 1.5f, -2.3f, 1, 1.4f, 0.4f, d);
-                b.box(l, -11, y + 1.5f, -2.3f, 1, 1.4f, 0.4f, d);
+            case "bandana" -> {
+                b.box(l, -4.5f, -8.6f, -4.5f, 9f, 1.4f, 9f, a);
+                for (int i = -3; i <= 3; i += 2)
+                    for (int j = -3; j <= 3; j += 2)
+                        if (((i + j) / 2) % 2 == 0) b.box(l, i - 0.5f, -8.8f, j - 0.5f, 1f, 0.25f, 1f, d);
+                ring(b, l, -6.2f, 0.45f, 0.08f, x);
+                tails(b, l, a, time, 5);
             }
-            case "chick" -> {
-                float y = -3.5f - Math.max(0, bob);
-                b.box(l, 5, y, -1.5f, 3, 3, 3, a);
-                b.box(l, 5.4f, y - 2.2f, -1.2f, 2.2f, 2.2f, 2.4f, a);
-                b.box(l, 6, y - 1, -2.2f, 1, 0.7f, 1, d);
-                b.box(l, 5.7f, y - 1.7f, -1.4f, 0.4f, 0.4f, 0.3f, x);
-                b.box(l, 6.9f, y - 1.7f, -1.4f, 0.4f, 0.4f, 0.3f, x);
-            }
-            case "crystals" -> {
-                int[] c = {a, d, x};
-                for (int i = 0; i < 6; i++) {
-                    float ang = i * 1.047f + time * 0.07f;
-                    float y = 3 + Mth.sin(time * 0.12f + i) * 2;
-                    float px = Mth.cos(ang) * 12, pz = Mth.sin(ang) * 12;
-                    b.box(GLOW, px - 1, y, pz - 1, 2, 3, 2, c[i % 3]);
-                    b.box(GLOW, px - 0.5f, y - 1, pz - 0.5f, 1, 5, 1, c[i % 3]);
-                }
-            }
-            case "cloud" -> {
-                float y = -24 + bob * 0.5f;
-                b.box(l, -6, y, -3, 12, 3, 6, a);
-                b.box(l, -4, y - 2, -2.5f, 6, 2, 5, a);
-                for (int i = 0; i < 6; i++) {
-                    float p = (time * 0.04f + i * 0.37f) % 1f;
-                    b.box(GLOW, -5 + i * 1.9f, y + 3 + p * 6, (i % 3) - 1, 0.5f, 1.3f, 0.5f, d);
-                }
+            case "hero" -> {
+                b.box(l, -1.4f, -7.6f, -4.95f, 2.8f, 2.1f, 0.3f, d);
+                b.box(GLOW, -0.9f, -7.3f, -5.2f, 1.8f, 1.5f, 0.4f, x);
+                tails(b, l, d, time, 8);
             }
             default -> { }
         }

@@ -12,11 +12,13 @@ import net.minecraft.util.Util;
 public class ColorSwatch extends AbstractWidget {
     private static final int[] SHOW = {0x6A6A74, 0x15151A, 0xF6F6FA, 0xD3212C, 0xFFC928, 0x35B04A, 0x2E6BE6, 0x8B4AE0, 0xFF6FB5, 0};
     private final int slot, color;
+    private final Runnable changed;
 
-    public ColorSwatch(int x, int y, int size, int slot, int color) {
+    public ColorSwatch(int x, int y, int size, int slot, int color, Runnable changed) {
         super(x, y, size, size, Component.literal(Wardrobe.COLOR_NAMES[color]));
         this.slot = slot;
         this.color = color;
+        this.changed = changed;
         setTooltip(Tooltip.create(getMessage()));
     }
 
@@ -36,7 +38,9 @@ public class ColorSwatch extends AbstractWidget {
     @Override
     public void onClick(MouseButtonEvent event, boolean doubled) {
         Wardrobe.color[slot] = color;
+        CosmeticsScreen.pickerOpen = false;
         Wardrobe.save();
+        changed.run();
     }
 
     @Override

@@ -17,6 +17,10 @@ public final class Wardrobe {
             Item it = ITEMS.get(slot).get(selected[slot]);
             int c = color[slot];
             if (c == 0 || it.type().equals("none")) return it;
+            if (c >= FLAG) {
+                int base = c & 0xFFFFFF;
+                return new Item(it.name(), it.type(), base, shade(base, 0.55f), tint(base, 0.4f));
+            }
             if (c == RGB) {
                 float hue = (time * 0.008f) % 1f;
                 if (slot == AURA)
@@ -30,7 +34,7 @@ public final class Wardrobe {
         }
     }
 
-    public static final String[] SLOTS = {"Hüte", "Flügel", "Gesicht", "Rücken", "Auren", "Extras", "Pets"};
+    public static final String[] SLOTS = {"Hüte", "Flügel", "Gesicht", "Rücken", "Auren", "Stirnbänder", "Pets"};
     public static final int HATS = 0, WINGS = 1, FACE = 2, BACK = 3, AURA = 4, EXTRA = 5, PETS = 6;
 
     public static final String[] COLOR_NAMES = {"Original", "Schwarz", "Weiß", "Rot", "Gold", "Grün", "Blau", "Lila", "Pink", "RGB"};
@@ -40,6 +44,22 @@ public final class Wardrobe {
         {0xFFC928, 0xB87A00, 0xFFF6C0}, {0x35B04A, 0x14602A, 0xD7FF6A}, {0x2E6BE6, 0x16307A, 0x7FE7FF},
         {0x8B4AE0, 0x37206B, 0xFFE45C}, {0xFF6FB5, 0xB02E74, 0xFFFFFF}};
     public static final int RGB = 9;
+    /** Eigene Farben: FLAG | 0xRRGGBB im Farb-Feld. */
+    public static final int FLAG = 0x1000000;
+
+    public static int fixColor(int v) {
+        return v >= FLAG ? (v & 0x1FFFFFF) : Math.clamp(v, 0, RGB);
+    }
+
+    public static int tint(int rgb, float t) {
+        int r = (int) (((rgb >> 16) & 255) * (1 - t) + 255 * t), g = (int) (((rgb >> 8) & 255) * (1 - t) + 255 * t),
+            b = (int) ((rgb & 255) * (1 - t) + 255 * t);
+        return r << 16 | g << 8 | b;
+    }
+
+    public static int shade(int rgb, float f) {
+        return (int) (((rgb >> 16) & 255) * f) << 16 | (int) (((rgb >> 8) & 255) * f) << 8 | (int) ((rgb & 255) * f);
+    }
 
     public static final List<List<Item>> ITEMS = new ArrayList<>();
     public static final int[] selected = new int[SLOTS.length];
@@ -67,7 +87,11 @@ public final class Wardrobe {
 
         add(WINGS, "Engel", "feather", 0xFFFFFF, 0xE3F1FF, 0x9CCBF5);
         add(WINGS, "Drache", "dragon", 0x3A0A12, 0xB3182B, 0xFF5A36);
-        add(WINGS, "Falter", "butterfly", 0x3B1157, 0xE04FC8, 0xFFD1F4);
+        add(WINGS, "Phönixfedern", "fan_phoenix", 0x7A0E10, 0xFF5A1E, 0xFFD23F);
+        add(WINGS, "Rabenflügel", "fan_raven", 0x0B0B12, 0x2A1B4A, 0x3FD0C0);
+        add(WINGS, "Fledermaus", "bat", 0x1A1020, 0x5B1A6E, 0xB03CFF);
+        add(WINGS, "Libelle", "dragonfly", 0x2E9BFF, 0x9CF7FF, 0xE8FFFF);
+        add(WINGS, "Neonklingen", "blades", 0x1A0A3A, 0x2EE6FF, 0xFF3BD2);
         add(WINGS, "Kristall", "crystal", 0xE8FFFF, 0x6CD6F5, 0x2E6BE6);
         add(WINGS, "Fee", "fairy", 0xFFFFFF, 0xB8FFE8, 0x6AD6FF);
 
@@ -110,12 +134,10 @@ public final class Wardrobe {
         add(PETS, "Hamster", "hamster", 0xE8A552, 0xA86A2C, 0xFFF6E8);
         add(PETS, "Eule", "owl", 0x8A6240, 0x533820, 0xF1DFC0);
 
-        add(EXTRA, "Heiligenschein", "halo", 0xFFF27A, 0xFFE23D, 0);
-        add(EXTRA, "Drohne", "drone", 0x9AA0AA, 0x5A606A, 0x2EE6FF);
-        add(EXTRA, "Geist", "ghost", 0xF4F8FF, 0x25252E, 0);
-        add(EXTRA, "Küken", "chick", 0xFFE23D, 0xFF8A00, 0x101014);
-        add(EXTRA, "Kristalle", "crystals", 0x6CD6F5, 0xA65CFF, 0xFF3B7A);
-        add(EXTRA, "Wolke", "cloud", 0xC8CDD8, 0x2E9BFF, 0);
+        add(EXTRA, "Ninja", "ninja", 0x15151A, 0xB8BEC8, 0xD3212C);
+        add(EXTRA, "Sport", "sport", 0xFFFFFF, 0xD3212C, 0x2E6BE6);
+        add(EXTRA, "Piratentuch", "bandana", 0xD3212C, 0xFFFFFF, 0x8A1020);
+        add(EXTRA, "Heldenband", "hero", 0x2E6BE6, 0xFFC928, 0x7FE7FF);
     }
 
     private static void add(int slot, String name, String type, int c1, int c2, int c3) {
@@ -156,7 +178,7 @@ public final class Wardrobe {
                 for (int i = 0; i < ITEMS.get(slot).size(); i++)
                     if (ITEMS.get(slot).get(i).name().equals(p[1])) selected[slot] = i;
                 height[slot] = Math.clamp(Integer.parseInt(p[2]), -12, 12);
-                if (p.length > 3) color[slot] = Math.clamp(Integer.parseInt(p[3]), 0, RGB);
+                if (p.length > 3) color[slot] = fixColor(Integer.parseInt(p[3]));
             }
         } catch (IOException | NumberFormatException e) {
             System.err.println("[FreeCosmetics] Laden fehlgeschlagen: " + e.getMessage());

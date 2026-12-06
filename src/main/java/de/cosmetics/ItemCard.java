@@ -35,6 +35,7 @@ public class ItemCard extends AbstractWidget {
                 case Wardrobe.FACE -> new float[]{165, -4, 13};
                 case Wardrobe.BACK -> new float[]{25, 8, 28};
                 case Wardrobe.AURA -> new float[]{160, 6, 46};
+                case Wardrobe.EXTRA -> new float[]{165, -6, 13};
                 case Wardrobe.PETS -> {
                     // Eule schwebt, die anderen sitzen am Boden
                     boolean owl = Wardrobe.ITEMS.get(slot).get(item).type().equals("owl");

@@ -8,6 +8,7 @@ import java.util.List;
 
 public class CosmeticsScreen extends Screen {
     private static int tab = 0;
+    public static boolean pickerOpen = false;
     private static final int[] page = new int[Wardrobe.SLOTS.length + 1];
     private final Screen parent;
     private int pages = 1, listWidth;
@@ -48,21 +49,21 @@ public class CosmeticsScreen extends Screen {
         addRenderableWidget(toggle);
         if (tab == outfitTab) {
             int w = (listWidth - 6) / 3 - 2;
-            int h = Math.max(40, (height - 46 - 30) / 2 - 24);
+            int h = Math.max(40, (height - 46 - 44) / 2 - 24);
             for (int i = 0; i < Outfits.COUNT; i++) {
                 int index = i, x = 6 + (i % 3) * (w + 2), y = 46 + (i / 3) * (h + 24);
                 addRenderableWidget(new OutfitCard(x, y, w, h, index));
                 button("★ Speichern", x, y + h + 1, w, true, () -> Outfits.store(index));
             }
             addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
-                    .pos(width - 66, height - 24).size(60, 20).build());
-            addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
+                    .pos(width - 66, height - 38).size(60, 20).build());
+            addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 90));
             cameraButtons();
             return;
         }
         int cols = Math.max(2, (listWidth - 6) / 60);
         int cardWidth = (listWidth - 6) / cols - 2;
-        int space = height - 46 - 60;
+        int space = height - 118 - (pickerOpen ? 60 : 0);
         int rows = Math.max(1, space / 64);
         int cardHeight = Math.min(72, space / rows - 2);
         List<Wardrobe.Item> items = Wardrobe.ITEMS.get(tab);
@@ -79,8 +80,10 @@ public class CosmeticsScreen extends Screen {
             }));
         }
         for (int c = 0; c < Wardrobe.COLOR_NAMES.length; c++)
-            addRenderableWidget(new ColorSwatch(6 + c * 18, height - 46, 16, tab, c));
-        int y = height - 24;
+            addRenderableWidget(new ColorSwatch(6 + c * 18, height - 60, 16, tab, c, this::rebuildWidgets));
+        addRenderableWidget(new CustomSwatch(6 + Wardrobe.COLOR_NAMES.length * 18, height - 60, 16, tab, this::rebuildWidgets));
+        if (pickerOpen) addRenderableWidget(new ColorPicker(6, height - 130, tab));
+        int y = height - 38;
         button("<", 6, y, 20, page[tab] > 0, () -> page[tab]--);
         button(">", 28, y, 20, page[tab] < pages - 1, () -> page[tab]++);
         button("▲ Höher", 52, y, 52, true, () -> move(1));
@@ -88,13 +91,13 @@ public class CosmeticsScreen extends Screen {
         button("Reset", 160, y, 38, true, () -> move(-Wardrobe.height[tab]));
         addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
                 .pos(width - 66, y).size(60, 20).build());
-        addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 76));
+        addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 90));
             cameraButtons();
     }
 
     /** Kamera: Z-Drehung, Zoom, zurücksetzen (Ziehen mit der Maus dreht um X und Y). */
     private void cameraButtons() {
-        int x = listWidth + 10, y = height - 54;
+        int x = listWidth + 10, y = height - 68;
         String[] label = {"⟲", "⟳", "+", "-", "⌂"};
         Runnable[] action = {() -> PreviewWidget.roll -= 10f, () -> PreviewWidget.roll += 10f,
                 () -> PreviewWidget.zoom = Math.min(2.5f, PreviewWidget.zoom * 1.2f),
@@ -113,20 +116,15 @@ public class CosmeticsScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(listWidth + 6, 46, width - 6, height - 30, 0xAA10131C);
+        graphics.fill(listWidth + 6, 46, width - 6, height - 44, 0xAA10131C);
         graphics.outline(listWidth + 6, 46, width - listWidth - 12, height - 76, 0xFF4FD1C5);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         if (Sync.enabled()) {
-            // bei langen Meldungen in zwei Zeilen unter den Tabs
-            String s = Sync.status();
-            int max = 70;
-            graphics.fill(6, height - 92, width - 6, height - 70, 0xDD000000);
-            graphics.text(font, s.substring(0, Math.min(max, s.length())), 9, height - 90, 0xFFFFE45C);
-            if (s.length() > max)
-                graphics.text(font, s.substring(max, Math.min(max * 2, s.length())), 9, height - 80, 0xFFFFE45C);
+            String st = Sync.status();
+            graphics.text(font, st.substring(0, Math.min(120, st.length())), 6, height - 12, 0xFFFFE45C);
         }
         graphics.centeredText(font, Component.literal("§l✦ FREE COSMETICS ✦"), width / 2, 8, 0xFFFFFFFF);
-        if (tab < Wardrobe.SLOTS.length) graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[Math.min(tab, Wardrobe.SLOTS.length - 1)], 6, height - 58, 0xFFCCCCCC);
+        if (tab < Wardrobe.SLOTS.length) graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[Math.min(tab, Wardrobe.SLOTS.length - 1)], 6, height - 72, 0xFFCCCCCC);
     }
 
     @Override
