@@ -29,7 +29,9 @@ public final class Mannequin {
         box(pose, v, x, y, z, w, h, d, ou, ot, grow);
     }
 
-    private static void box(PoseStack.Pose p, VertexConsumer v, float x, float y, float z, int w, int h, int d,
+    static float texH = 64f;
+
+    static void box(PoseStack.Pose p, VertexConsumer v, float x, float y, float z, int w, int h, int d,
                             int u, int t, float g) {
         float a = (x - g) / 16f, b = (y - g) / 16f, c = (z - g) / 16f;
         float X = (x + w + g) / 16f, Y = (y + h + g) / 16f, Z = (z + d + g) / 16f;
@@ -46,7 +48,7 @@ public final class Mannequin {
     /** Ecken: oben links, oben rechts, unten rechts, unten links (Blick von außen). */
     private static void face(PoseStack.Pose pose, VertexConsumer v, float nx, float ny, float nz,
                              int u, int t, int w, int h, float... p) {
-        float u0 = u / 64f, u1 = (u + w) / 64f, v0 = t / 64f, v1 = (t + h) / 64f;
+        float u0 = u / 64f, u1 = (u + w) / 64f, v0 = t / texH, v1 = (t + h) / texH;
         float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
         for (int i : new int[]{3, 2, 1, 0}) {
             v.addVertex(pose, p[i * 3], p[i * 3 + 1], p[i * 3 + 2])

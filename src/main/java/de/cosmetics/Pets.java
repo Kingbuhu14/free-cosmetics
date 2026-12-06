@@ -11,8 +11,8 @@ public final class Pets {
 
     public static void draw(PoseStack m, SubmitNodeCollector out, Brush b, int l, Wardrobe.Item it, float time) {
         switch (it.type()) {
-            case "cat" -> cat(b, l, it, time);
-            case "dog" -> dog(b, l, it, time);
+            case "cat" -> VanillaPets.cat(m, out, it.name(), time);
+            case "dog" -> VanillaPets.wolf(m, out, it.name(), time);
             case "hamster" -> hamster(b, l, it, time);
             case "owl" -> owl(m, out, b, l, it, time);
             default -> { }

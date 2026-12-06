@@ -38,7 +38,7 @@ public class ItemCard extends AbstractWidget {
                 case Wardrobe.PETS -> {
                     // Eule schwebt, die anderen sitzen am Boden
                     boolean owl = Wardrobe.ITEMS.get(slot).get(item).type().equals("owl");
-                    yield new float[]{185, owl ? -28 : -6.5f, owl ? 17 : 15};
+                    yield new float[]{185, owl ? -28 : -8f, owl ? 17 : 17};
                 }
                 default -> new float[]{170, -8, 36};
             };

@@ -90,8 +90,20 @@ public final class Wardrobe {
         add(AURA, "Blitze", "bolt", 0xFFF45C, 0xFFFFFF, 0x7FE7FF);
         add(AURA, "Bodenring", "ring", 0x4FD1C5, 0x2E9BFF, 0xFFFFFF);
 
-        add(PETS, "Katze", "cat", 0xF09A3E, 0xB8641C, 0xFFF1DC);
-        add(PETS, "Hund", "dog", 0xD89A4E, 0x8A5A2A, 0xFFF0D8);
+        add(PETS, "Katze", "cat", 0, 0, 0);
+        add(PETS, "Schwarze Katze", "cat", 0, 0, 0);
+        add(PETS, "Rote Katze", "cat", 0, 0, 0);
+        add(PETS, "Siamkatze", "cat", 0, 0, 0);
+        add(PETS, "Britisch Kurzhaar", "cat", 0, 0, 0);
+        add(PETS, "Kalikokatze", "cat", 0, 0, 0);
+        add(PETS, "Perserkatze", "cat", 0, 0, 0);
+        add(PETS, "Ragdoll", "cat", 0, 0, 0);
+        add(PETS, "Weiße Katze", "cat", 0, 0, 0);
+        add(PETS, "Jellie", "cat", 0, 0, 0);
+        add(PETS, "Hund", "dog", 0, 0, 0);
+        add(PETS, "Aschwolf", "dog", 0, 0, 0);
+        add(PETS, "Schwarzer Wolf", "dog", 0, 0, 0);
+        add(PETS, "Kastanienwolf", "dog", 0, 0, 0);
         add(PETS, "Hamster", "hamster", 0xE8A552, 0xA86A2C, 0xFFF6E8);
         add(PETS, "Eule", "owl", 0x8A6240, 0x533820, 0xF1DFC0);
 
