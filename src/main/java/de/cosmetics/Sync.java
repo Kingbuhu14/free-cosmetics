@@ -34,7 +34,7 @@ public final class Sync {
     private static volatile String token, uploaded;
     private static volatile long pauseUntil;
     private static int ticks;
-    private static volatile String status = "wartet (10 Sekunden in einer Welt bleiben)";
+    private static volatile String status = "waiting (stay in a world for 10 seconds)";
 
     public static String status() {
         return status;
@@ -64,7 +64,7 @@ public final class Sync {
         enabled = !enabled;
         uploaded = null;
         pauseUntil = 0;
-        status = "wartet (10 Sekunden in einer Welt bleiben)";
+        status = "waiting (stay in a world for 10 seconds)";
         LOOKS.clear();
         NEXT.clear();
         try {
@@ -118,7 +118,7 @@ public final class Sync {
             pauseUntil = System.currentTimeMillis() + 120_000;
             Throwable cause = error;
             while (cause.getCause() != null) cause = cause.getCause();
-            status = "Fehler: " + error.getMessage() + " | " + cause.getClass().getSimpleName() + " " + cause.getMessage();
+            status = "Error: " + error.getMessage() + " | " + cause.getClass().getSimpleName() + " " + cause.getMessage();
             System.err.println("[FreeCosmetics] Online-Dienst: " + error.getMessage());
         }
     }
@@ -135,7 +135,7 @@ public final class Sync {
                         // Der Zugangsschlüssel geht nur an Mojang, nie an unseren Dienst
                         mc.services().sessionService().joinServer(profile, access, serverId);
                     } catch (Exception e) {
-                        throw new IllegalStateException("Mojang-Anmeldung fehlgeschlagen", e);
+                        throw new IllegalStateException("Mojang login failed", e);
                     }
                     return serverId;
                 }).thenCompose(serverId -> {
@@ -144,16 +144,16 @@ public final class Sync {
                     body.addProperty("serverId", serverId);
                     return send(request("/auth").POST(HttpRequest.BodyPublishers.ofString(body.toString())).build());
                 }).thenApply(res -> {
-                    if (res.statusCode() != 200) throw new IllegalStateException("Anmeldung " + res.statusCode());
+                    if (res.statusCode() != 200) throw new IllegalStateException("Login " + res.statusCode());
                     return token = JsonParser.parseString(res.body()).getAsJsonObject().get("token").getAsString();
                 });
         login.thenCompose(t -> send(request("/outfit").header("authorization", t)
                         .PUT(HttpRequest.BodyPublishers.ofString(outfit)).build()))
              .thenAccept(res -> {
                  if (res.statusCode() == 401) token = null;
-                 if (res.statusCode() != 200) throw new IllegalStateException("Hochladen " + res.statusCode());
+                 if (res.statusCode() != 200) throw new IllegalStateException("Upload " + res.statusCode());
                  uploaded = outfit;
-                 status = "Outfit hochgeladen";
+                 status = "Outfit uploaded";
              }).whenComplete((v, e) -> finish(e));
     }
 
@@ -161,7 +161,7 @@ public final class Sync {
         busy = true;
         String list = String.join(",", ids.stream().map(Sync::plain).toList());
         send(request("/outfits?ids=" + list).GET().build()).thenAccept(res -> {
-            if (res.statusCode() != 200) throw new IllegalStateException("Abfragen " + res.statusCode());
+            if (res.statusCode() != 200) throw new IllegalStateException("Fetch " + res.statusCode());
             JsonObject all = JsonParser.parseString(res.body()).getAsJsonObject();
             for (UUID id : ids) {
                 JsonElement entry = all.get(plain(id));
@@ -198,9 +198,8 @@ public final class Sync {
             String raw = one.get(0).getAsString();
             int hash = raw.indexOf('#');
             String name = hash < 0 ? raw : raw.substring(0, hash);
-            var items = Wardrobe.ITEMS.get(s);
-            for (int i = 0; i < items.size(); i++)
-                if (items.get(i).name().equals(name)) look.selected()[s] = i;
+            int found = Wardrobe.find(s, name);
+            if (found >= 0) look.selected()[s] = found;
             look.color()[s] = Wardrobe.fixColor(one.get(1).getAsInt());
             if (hash >= 0) {
                 try {

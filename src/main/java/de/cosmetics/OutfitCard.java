@@ -26,7 +26,7 @@ public class OutfitCard extends AbstractWidget {
             graphics.guiRenderState.addPicturesInPictureState(
                     PreviewState.of(look, 25f, getX() + 1, getY() + 1, width - 2, height - 13, 4f, 52f));
         } else {
-            graphics.centeredText(font, Component.literal("leer"), getX() + width / 2, getY() + height / 2 - 4, 0xFF888888);
+            graphics.centeredText(font, Component.literal("Empty"), getX() + width / 2, getY() + height / 2 - 4, 0xFF888888);
         }
         graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + height - 10, 0xFFFFFFFF);
     }

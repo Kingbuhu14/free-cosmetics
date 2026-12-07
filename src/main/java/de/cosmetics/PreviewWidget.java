@@ -19,7 +19,7 @@ public class PreviewWidget extends AbstractWidget {
     }
 
     public PreviewWidget(int x, int y, int width, int height) {
-        super(x, y, width, height, Component.literal("Vorschau"));
+        super(x, y, width, height, Component.literal("Preview"));
     }
 
     @Override

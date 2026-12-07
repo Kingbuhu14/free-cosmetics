@@ -34,10 +34,10 @@ public final class Wardrobe {
         }
     }
 
-    public static final String[] SLOTS = {"Hüte", "Flügel", "Gesicht", "Rücken", "Auren", "Stirnbänder", "Pets"};
-    public static final int HATS = 0, WINGS = 1, FACE = 2, BACK = 3, AURA = 4, EXTRA = 5, PETS = 6;
+    public static final String[] SLOTS = {"Hats", "Wings", "Face", "Back", "Aura", "Bands", "Pets", "Shoes"};
+    public static final int HATS = 0, WINGS = 1, FACE = 2, BACK = 3, AURA = 4, EXTRA = 5, PETS = 6, SHOES = 7;
 
-    public static final String[] COLOR_NAMES = {"Original", "Schwarz", "Weiß", "Rot", "Gold", "Grün", "Blau", "Lila", "Pink", "RGB"};
+    public static final String[] COLOR_NAMES = {"Original", "Black", "White", "Red", "Gold", "Green", "Blue", "Purple", "Pink", "RGB"};
     // Hauptfarbe, Zweitfarbe, Akzent
     private static final int[][] PALETTE = {
         {0, 0, 0}, {0x25252E, 0x0E0E12, 0xC62839}, {0xF6F6FA, 0xC4C8D6, 0x7FD6FF}, {0xD3212C, 0x6E0F1C, 0xFFD23F},
@@ -66,97 +66,182 @@ public final class Wardrobe {
     public static final int[] color = new int[SLOTS.length];
     public static final int[] height = new int[SLOTS.length];
     /** Erlaubter Höhenbereich je Slot, damit nichts absurd weit weg sitzt. */
-    private static final int[] MIN = {-1, -6, -2, -6, -12, -1, -4};
-    private static final int[] MAX = {10, 6, 2, 6, 12, 6, 12};
+    private static final int[] MIN = {-1, -6, -2, -6, -12, -1, -4, -2};
+    private static final int[] MAX = {10, 6, 2, 6, 12, 6, 12, 2};
     public static int clampH(int slot, int v) { return Math.clamp(v, MIN[slot], MAX[slot]); }
 
     static {
         for (int i = 0; i < SLOTS.length; i++) {
             ITEMS.add(new ArrayList<>());
-            add(i, "Nichts", "none", 0, 0, 0);
+            add(i, "None", "none", 0, 0, 0);
         }
-        add(HATS, "Zylinder", "tophat", 0x25252E, 0x0E0E12, 0xC62839);
-        add(HATS, "Krone", "crown", 0xFFC928, 0xE8A800, 0x29D8FF);
-        add(HATS, "Kappe", "cap", 0x2E6BE6, 0x16307A, 0xFFFFFF);
-        add(HATS, "Zauberhut", "wizard", 0x7B3FD1, 0x37206B, 0xFFE45C);
+        add(HATS, "Top Hat", "tophat", 0x25252E, 0x0E0E12, 0xC62839);
+        add(HATS, "Crown", "crown", 0xFFC928, 0xE8A800, 0x29D8FF);
+        add(HATS, "Cap", "cap", 0x2E6BE6, 0x16307A, 0xFFFFFF);
+        add(HATS, "Wizard Hat", "wizard", 0x7B3FD1, 0x37206B, 0xFFE45C);
         add(HATS, "Beanie", "beanie", 0xD3212C, 0x6E0F1C, 0xFFFFFF);
-        add(HATS, "Kopfhörer", "phones", 0x25252E, 0x0E0E12, 0x35D07A);
-        add(HATS, "Propeller", "propeller", 0x2E6BE6, 0xF2C230, 0xE23B3B);
-        add(HATS, "Bauhelm", "helmet", 0xFFC01E, 0xE8A317, 0xFFFBD0);
-        add(HATS, "Hörner", "horns", 0xC62839, 0x3A0A12, 0xFF5A36);
-        add(HATS, "Katzenohren", "cat", 0x25252E, 0xFF9EC4, 0);
-        add(HATS, "Hasenohren", "bunny", 0xF4F4F4, 0xFFB3CF, 0);
-        add(HATS, "Cowboyhut", "cowboy", 0x8A5A2E, 0x5E371C, 0xF2C230);
-        add(HATS, "Santa", "santa", 0xD3212C, 0xFFFFFF, 0);
-        add(HATS, "Heiligenschein", "halo", 0xFFE45C, 0xFFFFFF, 0);
-        add(HATS, "Piratenhut", "pirate", 0x1B1B22, 0xE8E8E8, 0xC9A227);
-        add(HATS, "Kochmütze", "chef", 0xFFFFFF, 0xE6E6EE, 0);
-        add(HATS, "Ritterhelm", "knight", 0x9AA0AA, 0x5A606A, 0xD3212C);
+        add(HATS, "Headphones", "phones", 0x25252E, 0x0E0E12, 0x35D07A);
+        add(HATS, "Propeller Cap", "propeller", 0x2E6BE6, 0xF2C230, 0xE23B3B);
+        add(HATS, "Hard Hat", "helmet", 0xFFC01E, 0xE8A317, 0xFFFBD0);
+        add(HATS, "Horns", "horns", 0xC62839, 0x3A0A12, 0xFF5A36);
+        add(HATS, "Cat Ears", "cat", 0x25252E, 0xFF9EC4, 0);
+        add(HATS, "Bunny Ears", "bunny", 0xF4F4F4, 0xFFB3CF, 0);
+        add(HATS, "Cowboy Hat", "cowboy", 0x8A5A2E, 0x5E371C, 0xF2C230);
+        add(HATS, "Santa Hat", "santa", 0xD3212C, 0xFFFFFF, 0);
+        add(HATS, "Halo", "halo", 0xFFE45C, 0xFFFFFF, 0);
+        add(HATS, "Pirate Hat", "pirate", 0x1B1B22, 0xE8E8E8, 0xC9A227);
+        add(HATS, "Chef Hat", "chef", 0xFFFFFF, 0xE6E6EE, 0);
+        add(HATS, "Knight Helm", "knight", 0x9AA0AA, 0x5A606A, 0xD3212C);
 
-        add(WINGS, "Engel", "feather", 0xFFFFFF, 0xE3F1FF, 0x9CCBF5);
-        add(WINGS, "Drache", "dragon", 0x3A0A12, 0xB3182B, 0xFF5A36);
-        add(WINGS, "Phönixfedern", "fan_phoenix", 0x7A0E10, 0xFF5A1E, 0xFFD23F);
-        add(WINGS, "Rabenflügel", "fan_raven", 0x0B0B12, 0x2A1B4A, 0x3FD0C0);
-        add(WINGS, "Fledermaus", "bat", 0x1A1020, 0x5B1A6E, 0xB03CFF);
-        add(WINGS, "Libelle", "dragonfly", 0x2E9BFF, 0x9CF7FF, 0xE8FFFF);
-        add(WINGS, "Neonklingen", "blades", 0x1A0A3A, 0x2EE6FF, 0xFF3BD2);
-        add(WINGS, "Kristall", "crystal", 0xE8FFFF, 0x6CD6F5, 0x2E6BE6);
-        add(WINGS, "Fee", "fairy", 0xFFFFFF, 0xB8FFE8, 0x6AD6FF);
+        add(WINGS, "Angel", "feather", 0xFFFFFF, 0xE3F1FF, 0x9CCBF5);
+        add(WINGS, "Dragon", "dragon", 0x3A0A12, 0xB3182B, 0xFF5A36);
+        add(WINGS, "Phoenix", "fan_phoenix", 0x7A0E10, 0xFF5A1E, 0xFFD23F);
+        add(WINGS, "Raven", "fan_raven", 0x0B0B12, 0x2A1B4A, 0x3FD0C0);
+        add(WINGS, "Bat", "bat", 0x1A1020, 0x5B1A6E, 0xB03CFF);
+        add(WINGS, "Dragonfly", "dragonfly", 0x2E9BFF, 0x9CF7FF, 0xE8FFFF);
+        add(WINGS, "Neon Blades", "blades", 0x1A0A3A, 0x2EE6FF, 0xFF3BD2);
+        add(WINGS, "Crystal", "crystal", 0xE8FFFF, 0x6CD6F5, 0x2E6BE6);
+        add(WINGS, "Fairy", "fairy", 0xFFFFFF, 0xB8FFE8, 0x6AD6FF);
 
-        add(FACE, "Brille", "glasses", 0x25252E, 0x101014, 0);
-        add(FACE, "Visier", "visor", 0x2EE6FF, 0x16307A, 0);
-        add(FACE, "Maske", "mask", 0x25252E, 0x0E0E12, 0);
-        add(FACE, "Schnurrbart", "mustache", 0x4A2C14, 0, 0);
-        add(FACE, "Bart", "beard", 0xDDDDDD, 0xBBBBBB, 0);
-        add(FACE, "Clownsnase", "nose", 0xFF2A2A, 0, 0);
-        add(FACE, "Augenklappe", "patch", 0x101014, 0, 0);
-        add(FACE, "Sonnenbrille", "shades", 0x15151A, 0x2A2A38, 0);
-        add(FACE, "Herzbrille", "hearts", 0xFF3B7A, 0xFF8FB5, 0);
-        add(FACE, "Monokel", "monocle", 0xC9A227, 0xBFEFFF, 0);
-        add(FACE, "Vampirzähne", "fangs", 0xFFFFFF, 0xC62839, 0);
+        add(FACE, "Glasses", "glasses", 0x25252E, 0x101014, 0);
+        add(FACE, "Visor", "visor", 0x2EE6FF, 0x16307A, 0);
+        add(FACE, "Mask", "mask", 0x25252E, 0x0E0E12, 0);
+        add(FACE, "Mustache", "mustache", 0x4A2C14, 0, 0);
+        add(FACE, "Beard", "beard", 0xDDDDDD, 0xBBBBBB, 0);
+        add(FACE, "Clown Nose", "nose", 0xFF2A2A, 0, 0);
+        add(FACE, "Eye Patch", "patch", 0x101014, 0, 0);
+        add(FACE, "Sunglasses", "shades", 0x15151A, 0x2A2A38, 0);
+        add(FACE, "Heart Glasses", "hearts", 0xFF3B7A, 0xFF8FB5, 0);
+        add(FACE, "Monocle", "monocle", 0xC9A227, 0xBFEFFF, 0);
+        add(FACE, "Fangs", "fangs", 0xFFFFFF, 0xC62839, 0);
 
         add(BACK, "Cape", "cape", 0x25252E, 0x0E0E12, 0xC62839);
-        add(BACK, "Rucksack", "backpack", 0x7A4A28, 0x94603A, 0xF2C230);
-        add(BACK, "Schwanz", "tail", 0xE8741E, 0xFFF1E0, 0);
+        add(BACK, "Backpack", "backpack", 0x7A4A28, 0x94603A, 0xF2C230);
+        add(BACK, "Tail", "tail", 0xE8741E, 0xFFF1E0, 0);
         add(BACK, "Jetpack", "jetpack", 0x9AA0AA, 0x5A606A, 0xFF8A00);
-        add(BACK, "Köcher", "quiver", 0x6E4424, 0x94603A, 0xE8E8E8);
-        add(BACK, "Schild", "shield", 0x2E6BE6, 0xC0C6D0, 0xFFC928);
-        add(BACK, "Gitarre", "guitar", 0xC8561E, 0x6E3410, 0xF2E6C8);
+        add(BACK, "Quiver", "quiver", 0x6E4424, 0x94603A, 0xE8E8E8);
+        add(BACK, "Shield", "shield", 0x2E6BE6, 0xC0C6D0, 0xFFC928);
 
-        add(AURA, "Nobel", "noble", 0x25252E, 0xC62839, 0xFFC928);
-        add(AURA, "Flammen", "rise", 0xFF8A00, 0xFFD23F, 0xE8321E);
-        add(AURA, "Schnee", "fall", 0xFFFFFF, 0xDDF2FF, 0xBFE4FF);
-        add(AURA, "Sterne", "orbit", 0xFFF27A, 0xFFFFFF, 0xFFC928);
-        add(AURA, "Herzen", "hearts", 0xFF3B7A, 0xFF8FB5, 0xD3212C);
-        add(AURA, "Galaxie", "spiral", 0xA65CFF, 0x2E6BE6, 0xFF6FE0);
-        add(AURA, "Blitze", "bolt", 0xFFF45C, 0xFFFFFF, 0x7FE7FF);
-        add(AURA, "Bodenring", "ring", 0x4FD1C5, 0x2E9BFF, 0xFFFFFF);
+        add(AURA, "Noble", "noble", 0x25252E, 0xC62839, 0xFFC928);
+        add(AURA, "Flames", "rise", 0xFF8A00, 0xFFD23F, 0xE8321E);
+        add(AURA, "Snow", "fall", 0xFFFFFF, 0xDDF2FF, 0xBFE4FF);
+        add(AURA, "Stars", "orbit", 0xFFF27A, 0xFFFFFF, 0xFFC928);
+        add(AURA, "Hearts", "hearts", 0xFF3B7A, 0xFF8FB5, 0xD3212C);
+        add(AURA, "Galaxy", "spiral", 0xA65CFF, 0x2E6BE6, 0xFF6FE0);
+        add(AURA, "Lightning", "bolt", 0xFFF45C, 0xFFFFFF, 0x7FE7FF);
+        add(AURA, "Ground Ring", "ring", 0x4FD1C5, 0x2E9BFF, 0xFFFFFF);
 
-        add(PETS, "Katze", "cat", 0, 0, 0);
-        add(PETS, "Schwarze Katze", "cat", 0, 0, 0);
-        add(PETS, "Rote Katze", "cat", 0, 0, 0);
-        add(PETS, "Siamkatze", "cat", 0, 0, 0);
-        add(PETS, "Britisch Kurzhaar", "cat", 0, 0, 0);
-        add(PETS, "Kalikokatze", "cat", 0, 0, 0);
-        add(PETS, "Perserkatze", "cat", 0, 0, 0);
+        add(PETS, "Cat", "cat", 0, 0, 0);
+        add(PETS, "Black Cat", "cat", 0, 0, 0);
+        add(PETS, "Red Cat", "cat", 0, 0, 0);
+        add(PETS, "Siamese", "cat", 0, 0, 0);
+        add(PETS, "British Shorthair", "cat", 0, 0, 0);
+        add(PETS, "Calico", "cat", 0, 0, 0);
+        add(PETS, "Persian", "cat", 0, 0, 0);
         add(PETS, "Ragdoll", "cat", 0, 0, 0);
-        add(PETS, "Weiße Katze", "cat", 0, 0, 0);
+        add(PETS, "White Cat", "cat", 0, 0, 0);
         add(PETS, "Jellie", "cat", 0, 0, 0);
-        add(PETS, "Hund", "dog", 0, 0, 0);
-        add(PETS, "Aschwolf", "dog", 0, 0, 0);
-        add(PETS, "Schwarzer Wolf", "dog", 0, 0, 0);
-        add(PETS, "Kastanienwolf", "dog", 0, 0, 0);
+        add(PETS, "Dog", "dog", 0, 0, 0);
+        add(PETS, "Ashen Wolf", "dog", 0, 0, 0);
+        add(PETS, "Black Wolf", "dog", 0, 0, 0);
+        add(PETS, "Chestnut Wolf", "dog", 0, 0, 0);
         add(PETS, "Hamster", "hamster", 0xE8A552, 0xA86A2C, 0xFFF6E8);
-        add(PETS, "Eule", "owl", 0x8A6240, 0x533820, 0xF1DFC0);
+        add(PETS, "Owl", "owl", 0x8A6240, 0x533820, 0xF1DFC0);
 
         add(EXTRA, "Ninja", "ninja", 0x15151A, 0xB8BEC8, 0xD3212C);
         add(EXTRA, "Sport", "sport", 0xFFFFFF, 0xD3212C, 0x2E6BE6);
-        add(EXTRA, "Piratentuch", "bandana", 0xD3212C, 0xFFFFFF, 0x8A1020);
-        add(EXTRA, "Heldenband", "hero", 0x2E6BE6, 0xFFC928, 0x7FE7FF);
+        add(EXTRA, "Bandana", "bandana", 0xD3212C, 0xFFFFFF, 0x8A1020);
+        add(EXTRA, "Hero Band", "hero", 0x2E6BE6, 0xFFC928, 0x7FE7FF);
+
+        add(SHOES, "Sneakers", "sneakers", 0xF2F2F6, 0x25252E, 0xD3212C);
+        add(SHOES, "Combat Boots", "boots", 0x2A2A32, 0x111114, 0xC9A227);
+        add(SHOES, "Rocket Boots", "rocket", 0xB0B6C2, 0x4A505C, 0xFF8A00);
+        add(SHOES, "Hover Rings", "hover", 0x2EE6FF, 0x2E6BE6, 0xFFFFFF);
+        add(SHOES, "Winged Sandals", "sandals", 0xC9A227, 0x7A5A12, 0xFFFFFF);
     }
 
     private static void add(int slot, String name, String type, int c1, int c2, int c3) {
         ITEMS.get(slot).add(new Item(name, type, c1, c2, c3));
+    }
+
+    private static final java.util.Map<String, String> LEGACY = java.util.Map.ofEntries(
+        Map.entry("Nichts", "None"),
+        Map.entry("Zylinder", "Top Hat"),
+        Map.entry("Krone", "Crown"),
+        Map.entry("Kappe", "Cap"),
+        Map.entry("Zauberhut", "Wizard Hat"),
+        Map.entry("Kopfhörer", "Headphones"),
+        Map.entry("Propeller", "Propeller Cap"),
+        Map.entry("Bauhelm", "Hard Hat"),
+        Map.entry("Hörner", "Horns"),
+        Map.entry("Katzenohren", "Cat Ears"),
+        Map.entry("Hasenohren", "Bunny Ears"),
+        Map.entry("Cowboyhut", "Cowboy Hat"),
+        Map.entry("Santa", "Santa Hat"),
+        Map.entry("Heiligenschein", "Halo"),
+        Map.entry("Piratenhut", "Pirate Hat"),
+        Map.entry("Kochmütze", "Chef Hat"),
+        Map.entry("Ritterhelm", "Knight Helm"),
+        Map.entry("Engel", "Angel"),
+        Map.entry("Drache", "Dragon"),
+        Map.entry("Phönixfedern", "Phoenix"),
+        Map.entry("Rabenflügel", "Raven"),
+        Map.entry("Fledermaus", "Bat"),
+        Map.entry("Libelle", "Dragonfly"),
+        Map.entry("Neonklingen", "Neon Blades"),
+        Map.entry("Kristall", "Crystal"),
+        Map.entry("Fee", "Fairy"),
+        Map.entry("Brille", "Glasses"),
+        Map.entry("Visier", "Visor"),
+        Map.entry("Maske", "Mask"),
+        Map.entry("Schnurrbart", "Mustache"),
+        Map.entry("Bart", "Beard"),
+        Map.entry("Clownsnase", "Clown Nose"),
+        Map.entry("Augenklappe", "Eye Patch"),
+        Map.entry("Sonnenbrille", "Sunglasses"),
+        Map.entry("Herzbrille", "Heart Glasses"),
+        Map.entry("Monokel", "Monocle"),
+        Map.entry("Vampirzähne", "Fangs"),
+        Map.entry("Rucksack", "Backpack"),
+        Map.entry("Schwanz", "Tail"),
+        Map.entry("Köcher", "Quiver"),
+        Map.entry("Schild", "Shield"),
+        Map.entry("Nobel", "Noble"),
+        Map.entry("Flammen", "Flames"),
+        Map.entry("Schnee", "Snow"),
+        Map.entry("Sterne", "Stars"),
+        Map.entry("Herzen", "Hearts"),
+        Map.entry("Galaxie", "Galaxy"),
+        Map.entry("Blitze", "Lightning"),
+        Map.entry("Bodenring", "Ground Ring"),
+        Map.entry("Piratentuch", "Bandana"),
+        Map.entry("Heldenband", "Hero Band"),
+        Map.entry("Katze", "Cat"),
+        Map.entry("Schwarze Katze", "Black Cat"),
+        Map.entry("Rote Katze", "Red Cat"),
+        Map.entry("Siamkatze", "Siamese"),
+        Map.entry("Britisch Kurzhaar", "British Shorthair"),
+        Map.entry("Kalikokatze", "Calico"),
+        Map.entry("Perserkatze", "Persian"),
+        Map.entry("Weiße Katze", "White Cat"),
+        Map.entry("Hund", "Dog"),
+        Map.entry("Aschwolf", "Ashen Wolf"),
+        Map.entry("Schwarzer Wolf", "Black Wolf"),
+        Map.entry("Kastanienwolf", "Chestnut Wolf"),
+        Map.entry("Eule", "Owl"),
+        Map.entry("Schwarz", "Black"),
+        Map.entry("Weiß", "White"),
+        Map.entry("Rot", "Red"),
+        Map.entry("Grün", "Green"),
+        Map.entry("Blau", "Blue"),
+        Map.entry("Lila", "Purple"));
+
+    /** Index des Items mit diesem Namen (auch alte deutsche Namen), sonst -1. */
+    public static int find(int slot, String name) {
+        name = LEGACY.getOrDefault(name, name);
+        List<Item> list = ITEMS.get(slot);
+        for (int i = 0; i < list.size(); i++) if (list.get(i).name().equals(name)) return i;
+        return -1;
     }
 
     public static int hsv(float h, float s, float v) {
@@ -190,8 +275,8 @@ public final class Wardrobe {
                 if (p.length < 3) continue;
                 int slot = Integer.parseInt(p[0]);
                 if (slot < 0 || slot >= SLOTS.length) continue;
-                for (int i = 0; i < ITEMS.get(slot).size(); i++)
-                    if (ITEMS.get(slot).get(i).name().equals(p[1])) selected[slot] = i;
+                int found = find(slot, p[1]);
+                if (found >= 0) selected[slot] = found;
                 height[slot] = clampH(slot, Integer.parseInt(p[2]));
                 if (p.length > 3) color[slot] = fixColor(Integer.parseInt(p[3]));
             }

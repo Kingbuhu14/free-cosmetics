@@ -32,6 +32,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         // Mit Elytra keine Flügel, sonst überlappt es
         Cosmetics.speed = entity == null ? 0f : Math.min(1f, (float) entity.getDeltaMovement().horizontalDistance() * 6f);
         Cosmetics.draw(m, out, light, getParentModel().head, getParentModel().body,
+                getParentModel().leftLeg, getParentModel().rightLeg,
                 look, state.ageInTicks, fast, !state.isFallFlying);
         Cosmetics.speed = 0f;
     }

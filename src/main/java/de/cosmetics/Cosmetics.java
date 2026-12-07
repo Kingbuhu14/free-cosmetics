@@ -16,7 +16,7 @@ import static de.cosmetics.Wardrobe.*;
 public final class Cosmetics {
     private static final int GLOW = LightCoordsUtil.FULL_BRIGHT;
 
-    public static void draw(PoseStack m, SubmitNodeCollector out, int light, ModelPart head, ModelPart body, Look look,
+    public static void draw(PoseStack m, SubmitNodeCollector out, int light, ModelPart head, ModelPart body, ModelPart legL, ModelPart legR, Look look,
                             float time, boolean fast, boolean wings) {
         Brush b = new Brush();
         part(m, head, look.height()[HATS]);
@@ -57,6 +57,17 @@ public final class Cosmetics {
         headband(b, light, look.item(EXTRA, time), time);
         b.flush(m, out);
         m.popPose();
+
+        if (look.selected()[SHOES] > 0) {
+            for (int side : new int[]{-1, 1}) {
+                ModelPart leg = side < 0 ? legR : legL;
+                part(m, leg, look.height()[SHOES]);
+                if (leg == null) m.translate(side * 0.125f, 0.75f, 0);
+                shoes(b, light, look.item(SHOES, time), time, side);
+                b.flush(m, out);
+                m.popPose();
+            }
+        }
     }
 
     private static void part(PoseStack m, ModelPart p, int up) {
@@ -436,15 +447,6 @@ public final class Cosmetics {
                 b.box(GLOW, -0.6f, 3f, 3.5f, 1.2f, 7f, 0.4f, x);
                 b.box(GLOW, -2.5f, 5.2f, 3.5f, 5f, 1.2f, 0.4f, x);
             }
-            case "guitar" -> {
-                float sw = Mth.sin(time * 0.1f) * 0.4f;
-                b.box(l, -3.2f + sw, 7f, 2.3f, 6.4f, 6.5f, 1.4f, a);
-                b.box(l, -2.4f + sw, 3.6f, 2.3f, 4.8f, 4f, 1.4f, a);
-                b.box(l, -0.8f + sw, 8.8f, 3.6f, 1.6f, 1.6f, 0.4f, 0x15151A);
-                b.box(l, -0.5f + sw, -3f, 2.4f, 1f, 7f, 1f, d);
-                b.box(l, -0.8f + sw, -4.4f, 2.3f, 1.6f, 1.6f, 1.2f, x);
-                b.box(l, -3f, 0.5f, 2.1f, 6f, 0.35f, 0.3f, 0x25252E);
-            }
             case "jetpack" -> {
                 for (int s : new int[]{-1, 1}) {
                     b.box(l, s * 2.2f - 1.6f, 1, 2.2f, 3.2f, 9, 3, a);
@@ -571,6 +573,62 @@ public final class Cosmetics {
                 b.box(l, -1.4f, -7.6f, -4.95f, 2.8f, 2.1f, 0.3f, d);
                 b.box(GLOW, -0.9f, -7.3f, -5.2f, 1.8f, 1.5f, 0.4f, x);
                 tails(b, l, d, time, 8);
+            }
+            default -> { }
+        }
+    }
+
+    /** Schuhe im Koordinatensystem des Beins: Ursprung an der Hüfte, Fuß bei y = 12. */
+    private static void shoes(Brush b, int l, Item it, float time, int side) {
+        int a = it.c1(), d = it.c2(), x = it.c3();
+        switch (it.type()) {
+            case "sneakers" -> {
+                b.box(l, -2.55f, 11f, -3.7f, 5.1f, 1f, 6.2f, d);
+                b.box(l, -2.5f, 9f, -2.5f, 5f, 2f, 5f, a);
+                b.box(l, -2.45f, 9.6f, -3.6f, 4.9f, 1.4f, 1.2f, a);
+                b.box(l, -2.6f, 9.5f, -1.3f, 5.2f, 0.6f, 1.6f, x);
+                b.box(l, -1f, 8.9f, -2.6f, 2f, 0.3f, 1.4f, 0xFFFFFF);
+            }
+            case "boots" -> {
+                b.box(l, -2.6f, 5.5f, -2.6f, 5.2f, 6f, 5.2f, a);
+                b.box(l, -2.75f, 4.9f, -2.75f, 5.5f, 1.1f, 5.5f, d);
+                b.box(l, -2.65f, 11f, -3.7f, 5.3f, 1f, 6.3f, d);
+                b.box(l, -2.6f, 9f, -3.6f, 5.2f, 2f, 1.1f, a);
+                b.box(l, -2.7f, 7.4f, -2.7f, 5.4f, 0.6f, 5.4f, x);
+                b.box(GLOW, -0.6f, 7.2f, -2.9f, 1.2f, 1f, 0.3f, x);
+            }
+            case "rocket" -> {
+                b.box(l, -2.6f, 6.5f, -2.6f, 5.2f, 5f, 5.2f, a);
+                b.box(l, -2.65f, 11f, -3.5f, 5.3f, 1f, 6f, d);
+                b.box(l, -2.6f, 9.3f, -3.5f, 5.2f, 1.7f, 1f, a);
+                b.box(l, -1.3f, 7.5f, 2.6f, 2.6f, 3.6f, 1.6f, d);
+                float flame = 1.5f + Mth.sin(time * 1.7f + side) * 0.5f + speed * 3f;
+                b.box(GLOW, -1.8f, 12f, -1.2f, 3.6f, flame, 2.4f, x);
+                b.box(GLOW, -1f, 12f + flame, -0.6f, 2f, 1.2f, 1.2f, 0xFFF09A);
+            }
+            case "hover" -> {
+                float y = 12.8f + Mth.sin(time * 0.12f + side) * 0.4f;
+                for (int i = 0; i < 2; i++) {
+                    float p = i * 0.9f, yy = y + i * 1.3f;
+                    int c = i == 0 ? a : d;
+                    b.box(GLOW, -3.3f + p, yy, -3.5f + p, 6.6f - 2 * p, 0.5f, 0.8f, c);
+                    b.box(GLOW, -3.3f + p, yy, 2.7f - p, 6.6f - 2 * p, 0.5f, 0.8f, c);
+                    b.box(GLOW, -3.3f + p, yy, -3.5f + p, 0.8f, 0.5f, 7f - 2 * p, c);
+                    b.box(GLOW, 2.5f - p, yy, -3.5f + p, 0.8f, 0.5f, 7f - 2 * p, c);
+                }
+                b.box(GLOW, -2.2f, y + 0.5f, -2.5f, 4.4f, 0.2f, 5f, x);
+            }
+            case "sandals" -> {
+                b.box(l, -2.6f, 11.1f, -3.4f, 5.2f, 0.9f, 6f, d);
+                b.box(l, -2.6f, 9.4f, -2.6f, 5.2f, 0.5f, 5.2f, a);
+                b.box(l, -2.6f, 7.4f, -2.6f, 5.2f, 0.5f, 5.2f, a);
+                b.box(l, -2.6f, 9.4f, -2.6f, 0.5f, 1.8f, 0.5f, a);
+                b.box(GLOW, -0.7f, 7.2f, -2.9f, 1.4f, 1.4f, 0.4f, x);
+                for (int i = 0; i < 4; i++) {
+                    float len = 1.8f + i * 0.9f, flap = Mth.sin(time * 0.25f + side) * 0.35f * i;
+                    int c = mix(x, d, i / 4f);
+                    b.box(GLOW, side > 0 ? 2.6f : -2.6f - len, 8.4f - i * 0.9f + flap, 0.6f + i * 0.5f, len, 0.7f, 2.2f, c);
+                }
             }
             default -> { }
         }

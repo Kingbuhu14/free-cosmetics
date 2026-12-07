@@ -52,7 +52,13 @@ public class CosmeticsClient implements ClientModInitializer {
         KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.freecosmetics.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
 
+        KeyMapping wheel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.freecosmetics.wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (wheel.consumeClick()) {
+                if (client.player != null) client.gui.setScreen(new WheelScreen());
+            }
             while (open.consumeClick()) {
                 if (client.player != null) client.gui.setScreen(new CosmeticsScreen(null));
             }

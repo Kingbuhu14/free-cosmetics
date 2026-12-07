@@ -11,13 +11,13 @@ import java.util.Map;
 /** Katze und Hund mit den echten Minecraft-Modellen und -Texturen (64x32). */
 public final class VanillaPets {
     private static final Map<String, String> TEX = Map.ofEntries(
-        Map.entry("Katze", "cat/cat_tabby"), Map.entry("Schwarze Katze", "cat/cat_all_black"),
-        Map.entry("Rote Katze", "cat/cat_red"), Map.entry("Siamkatze", "cat/cat_siamese"),
-        Map.entry("Britisch Kurzhaar", "cat/cat_british_shorthair"), Map.entry("Kalikokatze", "cat/cat_calico"),
-        Map.entry("Perserkatze", "cat/cat_persian"), Map.entry("Ragdoll", "cat/cat_ragdoll"),
-        Map.entry("Weiße Katze", "cat/cat_white"), Map.entry("Jellie", "cat/cat_jellie"),
-        Map.entry("Hund", "wolf/wolf"), Map.entry("Aschwolf", "wolf/wolf_ashen"),
-        Map.entry("Schwarzer Wolf", "wolf/wolf_black"), Map.entry("Kastanienwolf", "wolf/wolf_chestnut"));
+        Map.entry("Cat", "cat/cat_tabby"), Map.entry("Black Cat", "cat/cat_all_black"),
+        Map.entry("Red Cat", "cat/cat_red"), Map.entry("Siamese", "cat/cat_siamese"),
+        Map.entry("British Shorthair", "cat/cat_british_shorthair"), Map.entry("Calico", "cat/cat_calico"),
+        Map.entry("Persian", "cat/cat_persian"), Map.entry("Ragdoll", "cat/cat_ragdoll"),
+        Map.entry("White Cat", "cat/cat_white"), Map.entry("Jellie", "cat/cat_jellie"),
+        Map.entry("Dog", "wolf/wolf"), Map.entry("Ashen Wolf", "wolf/wolf_ashen"),
+        Map.entry("Black Wolf", "wolf/wolf_black"), Map.entry("Chestnut Wolf", "wolf/wolf_chestnut"));
 
     private static Identifier tex(String name) {
         return Identifier.withDefaultNamespace("textures/entity/" + TEX.getOrDefault(name, "cat/cat_tabby") + ".png");

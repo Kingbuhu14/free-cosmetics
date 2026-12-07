@@ -4,12 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CosmeticsScreen extends Screen {
     private static int tab = 0;
     public static boolean pickerOpen = false;
-    private static final int[] page = new int[Wardrobe.SLOTS.length + 1];
+    private static final int[] page = new int[Wardrobe.SLOTS.length + 2];
     private final Screen parent;
     private int pages = 1, listWidth;
 
@@ -29,23 +30,24 @@ public class CosmeticsScreen extends Screen {
 
     @Override
     protected void init() {
-        int outfitTab = Wardrobe.SLOTS.length;
+        int favTab = Wardrobe.SLOTS.length, outfitTab = favTab + 1;
         int tabWidth = (width - 12) / (outfitTab + 1);
         for (int i = 0; i < Wardrobe.SLOTS.length; i++) {
             int slot = i;
             button(Wardrobe.SLOTS[i], 6 + i * tabWidth, 22, tabWidth - 2, tab != i, () -> tab = slot);
         }
-        button("★ Outfits", 6 + outfitTab * tabWidth, 22, tabWidth - 2, tab != outfitTab, () -> tab = outfitTab);
+        button("Favs", 6 + favTab * tabWidth, 22, tabWidth - 2, tab != favTab, () -> tab = favTab);
+        button("Outfits", 6 + outfitTab * tabWidth, 22, tabWidth - 2, tab != outfitTab, () -> tab = outfitTab);
         listWidth = (int) (width * 0.62f);
-        // Online: eigenes Outfit teilen und die der anderen sehen
-        String online = !Sync.available() ? "Online: bald" : Sync.enabled() ? "Online: §aAN" : "Online: AUS";
+        // Online: share your outfit and see other players' outfits
+        String online = !Sync.available() ? "Online: soon" : Sync.enabled() ? "Online: \u00a7aOn" : "Online: Off";
         Button toggle = Button.builder(Component.literal(online), btn -> {
             Sync.toggle();
             rebuildWidgets();
         }).pos(width - 86, 2).size(80, 18).build();
         toggle.active = Sync.available();
         toggle.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-                "AN: Deine Spieler-ID und dein Outfit werden an den Cosmetics-Dienst gesendet, und du siehst die Outfits anderer.")));
+                "On: your player ID and outfit are sent to the cosmetics service, and you see other players' outfits.")));
         addRenderableWidget(toggle);
         if (tab == outfitTab) {
             int w = (listWidth - 6) / 3 - 2;
@@ -53,43 +55,50 @@ public class CosmeticsScreen extends Screen {
             for (int i = 0; i < Outfits.COUNT; i++) {
                 int index = i, x = 6 + (i % 3) * (w + 2), y = 46 + (i / 3) * (h + 24);
                 addRenderableWidget(new OutfitCard(x, y, w, h, index));
-                button("★ Speichern", x, y + h + 1, w, true, () -> Outfits.store(index));
+                button("Save current", x, y + h + 1, w, true, () -> Outfits.store(index));
             }
-            addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
+            addRenderableWidget(Button.builder(Component.literal("Done"), btn -> onClose())
                     .pos(width - 66, height - 38).size(60, 20).build());
             addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 90));
             cameraButtons();
             return;
         }
+        boolean favs = tab == favTab;
         int cols = Math.max(2, (listWidth - 6) / 60);
         int cardWidth = (listWidth - 6) / cols - 2;
-        int space = height - 118 - (pickerOpen ? 60 : 0);
+        int space = height - 118 - (!favs && pickerOpen ? 60 : 0);
         int rows = Math.max(1, space / 64);
         int cardHeight = Math.min(72, space / rows - 2);
-        List<Wardrobe.Item> items = Wardrobe.ITEMS.get(tab);
+        List<int[]> entries = new ArrayList<>();
+        if (favs) entries = Favorites.list();
+        else for (int i = 0; i < Wardrobe.ITEMS.get(tab).size(); i++) entries.add(new int[]{tab, i});
         int perPage = cols * rows;
-        pages = Math.max(1, (items.size() + perPage - 1) / perPage);
+        pages = Math.max(1, (entries.size() + perPage - 1) / perPage);
         page[tab] = Math.min(page[tab], pages - 1);
         int first = page[tab] * perPage;
-        for (int i = first; i < Math.min(items.size(), first + perPage); i++) {
-            int item = i, n = i - first, slot = tab;
+        for (int i = first; i < Math.min(entries.size(), first + perPage); i++) {
+            int slot = entries.get(i)[0], item = entries.get(i)[1], n = i - first;
             addRenderableWidget(new ItemCard(6 + (n % cols) * (cardWidth + 2), 46 + (n / cols) * (cardHeight + 2),
                     cardWidth, cardHeight, slot, item, () -> {
                 Wardrobe.selected[slot] = item;
                 Wardrobe.save();
-            }));
+            }, this::rebuildWidgets));
         }
-        for (int c = 0; c < Wardrobe.COLOR_NAMES.length; c++)
-            addRenderableWidget(new ColorSwatch(6 + c * 18, height - 60, 16, tab, c, this::rebuildWidgets));
-        addRenderableWidget(new CustomSwatch(6 + Wardrobe.COLOR_NAMES.length * 18, height - 60, 16, tab, this::rebuildWidgets));
-        if (pickerOpen) addRenderableWidget(new ColorPicker(6, height - 130, tab));
         int y = height - 38;
         button("<", 6, y, 20, page[tab] > 0, () -> page[tab]--);
         button(">", 28, y, 20, page[tab] < pages - 1, () -> page[tab]++);
-        button("▲ Höher", 52, y, 52, true, () -> move(1));
-        button("▼ Tiefer", 106, y, 52, true, () -> move(-1));
-        button("Reset", 160, y, 38, true, () -> move(-Wardrobe.height[tab]));
-        button("Zufall", 200, y, 42, true, () -> {
+        int rx = 52;
+        if (!favs) {
+            for (int c = 0; c < Wardrobe.COLOR_NAMES.length; c++)
+                addRenderableWidget(new ColorSwatch(6 + c * 18, height - 60, 16, tab, c, this::rebuildWidgets));
+            addRenderableWidget(new CustomSwatch(6 + Wardrobe.COLOR_NAMES.length * 18, height - 60, 16, tab, this::rebuildWidgets));
+            if (pickerOpen) addRenderableWidget(new ColorPicker(6, height - 130, tab));
+            button("Up", 52, y, 34, true, () -> move(1));
+            button("Down", 88, y, 40, true, () -> move(-1));
+            button("Reset", 130, y, 40, true, () -> move(-Wardrobe.height[tab]));
+            rx = 172;
+        }
+        button("Random", rx, y, 50, true, () -> {
             java.util.Random r = new java.util.Random();
             for (int i = 0; i < Wardrobe.SLOTS.length; i++) {
                 int n = Wardrobe.ITEMS.get(i).size();
@@ -97,12 +106,11 @@ public class CosmeticsScreen extends Screen {
                 Wardrobe.color[i] = r.nextBoolean() ? 0 : 1 + r.nextInt(9);
             }
             Wardrobe.save();
-            rebuildWidgets();
         });
-        addRenderableWidget(Button.builder(Component.literal("Fertig"), btn -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("Done"), btn -> onClose())
                 .pos(width - 66, y).size(60, 20).build());
         addRenderableWidget(new PreviewWidget(listWidth + 6, 46, width - listWidth - 12, height - 90));
-            cameraButtons();
+        cameraButtons();
     }
 
     /** Kamera: Z-Drehung, Zoom, zurücksetzen (Ziehen mit der Maus dreht um X und Y). */
@@ -133,8 +141,14 @@ public class CosmeticsScreen extends Screen {
             String st = Sync.status();
             graphics.text(font, st.substring(0, Math.min(120, st.length())), 6, height - 12, 0xFFFFE45C);
         }
-        graphics.centeredText(font, Component.literal("§l✦ FREE COSMETICS ✦"), width / 2, 8, 0xFFFFFFFF);
-        if (tab < Wardrobe.SLOTS.length) graphics.text(font, "Seite " + (page[tab] + 1) + "/" + pages + "  Höhe " + Wardrobe.height[Math.min(tab, Wardrobe.SLOTS.length - 1)], 6, height - 72, 0xFFCCCCCC);
+        graphics.centeredText(font, Component.literal("Free Cosmetics"), width / 2, 8, 0xFFFFFFFF);
+        if (tab < Wardrobe.SLOTS.length)
+            graphics.text(font, "Page " + (page[tab] + 1) + "/" + pages + "   Height " + Wardrobe.height[tab], 6, height - 72, 0xFFCCCCCC);
+        else if (tab == Wardrobe.SLOTS.length) {
+            graphics.text(font, "Page " + (page[tab] + 1) + "/" + pages, 6, height - 72, 0xFFCCCCCC);
+            if (Favorites.list().isEmpty())
+                graphics.text(font, "No favorites yet. Click the heart on an item.", 10, 54, 0xFF999999);
+        }
     }
 
     @Override

@@ -41,7 +41,7 @@ public class PreviewRenderer extends PictureInPictureRenderer<PreviewState> {
             return;
         }
         Mannequin.draw(m, out, s.body().texturePath(), s.model() == PlayerModelType.SLIM);
-        Cosmetics.draw(m, out, LightCoordsUtil.FULL_BRIGHT, null, null, state.look(), state.time(), false, true);
+        Cosmetics.draw(m, out, LightCoordsUtil.FULL_BRIGHT, null, null, null, null, state.look(), state.time(), false, true);
         m.popPose();
     }
 

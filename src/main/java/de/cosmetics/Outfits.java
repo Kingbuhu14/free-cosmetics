@@ -4,7 +4,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 /** Fünf Lieblings-Outfits (config/freecosmetics-outfits.txt). */
 public final class Outfits {
@@ -65,9 +64,8 @@ public final class Outfits {
                 int i = Integer.parseInt(p[0]), s = Integer.parseInt(p[1]);
                 if (i < 0 || i >= COUNT || s < 0 || s >= n) continue;
                 if (saved[i] == null) saved[i] = new Wardrobe.Look(new int[n], new int[n], new int[n]);
-                List<Wardrobe.Item> items = Wardrobe.ITEMS.get(s);
-                for (int k = 0; k < items.size(); k++)
-                    if (items.get(k).name().equals(p[2])) saved[i].selected()[s] = k;
+                int found = Wardrobe.find(s, p[2]);
+                if (found >= 0) saved[i].selected()[s] = found;
                 saved[i].color()[s] = Wardrobe.fixColor(Integer.parseInt(p[3]));
                 saved[i].height()[s] = Wardrobe.clampH(s, Integer.parseInt(p[4]));
             }

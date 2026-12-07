@@ -10,13 +10,14 @@ import net.minecraft.network.chat.Component;
 /** Karte mit 3D-Vorschau eines einzelnen Cosmetics. */
 public class ItemCard extends AbstractWidget {
     private final int slot, item;
-    private final Runnable action;
+    private final Runnable action, favChanged;
 
-    public ItemCard(int x, int y, int w, int h, int slot, int item, Runnable action) {
+    public ItemCard(int x, int y, int w, int h, int slot, int item, Runnable action, Runnable favChanged) {
         super(x, y, w, h, Component.literal(Wardrobe.ITEMS.get(slot).get(item).name()));
         this.slot = slot;
         this.item = item;
         this.action = action;
+        this.favChanged = favChanged;
     }
 
     @Override
@@ -35,6 +36,7 @@ public class ItemCard extends AbstractWidget {
                 case Wardrobe.FACE -> new float[]{165, -4, 13};
                 case Wardrobe.BACK -> new float[]{25, 8, 28};
                 case Wardrobe.AURA -> new float[]{160, 6, 46};
+                case Wardrobe.SHOES -> new float[]{160, 20, 18};
                 case Wardrobe.EXTRA -> new float[]{165, -6, 13};
                 case Wardrobe.PETS -> {
                     // Eule schwebt, die anderen sitzen am Boden
@@ -49,12 +51,22 @@ public class ItemCard extends AbstractWidget {
                     getX() + 1, getY() + 1, width - 2, height - 13, view[1], view[2]);
             graphics.guiRenderState.addPicturesInPictureState(slot == Wardrobe.PETS ? state.asPet() : state);
         }
+        if (item > 0) {
+            boolean fav = Favorites.has(slot, item);
+            graphics.text(Minecraft.getInstance().font, "\u2665", getX() + width - 10, getY() + 3,
+                    fav ? 0xFFFF4D6A : isHovered() ? 0xFFAAAAAA : 0x66FFFFFF);
+        }
         graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + width / 2,
                 getY() + height - 10, chosen ? 0xFF55FF7F : 0xFFFFFFFF);
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubled) {
+        if (item > 0 && event.x() >= getX() + width - 13 && event.y() <= getY() + 13) {
+            Favorites.toggle(slot, item);
+            favChanged.run();
+            return;
+        }
         action.run();
     }
 

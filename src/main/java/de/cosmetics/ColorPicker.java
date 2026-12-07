@@ -13,7 +13,7 @@ public class ColorPicker extends AbstractWidget {
     private final int slot;
 
     public ColorPicker(int x, int y, int slot) {
-        super(x, y, SW * CELL + 8 + BAR * CELL, SH * CELL, Component.literal("Farbe"));
+        super(x, y, SW * CELL + 8 + BAR * CELL, SH * CELL, Component.literal("Color"));
         this.slot = slot;
     }
 
