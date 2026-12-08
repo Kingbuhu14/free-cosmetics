@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "freecosmetics",
-  "version": "3.2.0",
-  "name": "Free Cosmetics",
+  "version": "3.3.0",
+  "name": "CosmetiX",
+  "description": "Free cosmetics for Minecraft: hats, wings, pets, shoes, auras and more, with a 3D preview and online sync.",
+  "icon": "assets/freecosmetics/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

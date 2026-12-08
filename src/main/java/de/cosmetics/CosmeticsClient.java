@@ -40,10 +40,10 @@ public class CosmeticsClient implements ClientModInitializer {
                 int h = Math.min(170, height - 70);
                 int y = Math.max(20, height / 2 - h / 2);
                 Screens.getWidgets(screen).add(new PreviewWidget(x, y, w, h));
-                Screens.getWidgets(screen).add(Button.builder(Component.literal("Cosmetics"),
+                Screens.getWidgets(screen).add(Button.builder(Component.literal("CosmetiX"),
                         b -> client.gui.setScreen(new CosmeticsScreen(screen))).pos(x, y + h + 4).size(w, 20).build());
             } else {
-                Screens.getWidgets(screen).add(Button.builder(Component.literal("Cosmetics"),
+                Screens.getWidgets(screen).add(Button.builder(Component.literal("CosmetiX"),
                         b -> client.gui.setScreen(new CosmeticsScreen(screen))).pos(width - 84, 4).size(80, 20).build());
             }
         });

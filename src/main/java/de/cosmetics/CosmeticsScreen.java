@@ -141,7 +141,7 @@ public class CosmeticsScreen extends Screen {
             String st = Sync.status();
             graphics.text(font, st.substring(0, Math.min(120, st.length())), 6, height - 12, 0xFFFFE45C);
         }
-        graphics.centeredText(font, Component.literal("Free Cosmetics"), width / 2, 8, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("\u00a7lCosmeti\u00a76X"), width / 2, 8, 0xFFFFFFFF);
         if (tab < Wardrobe.SLOTS.length)
             graphics.text(font, "Page " + (page[tab] + 1) + "/" + pages + "   Height " + Wardrobe.height[tab], 6, height - 72, 0xFFCCCCCC);
         else if (tab == Wardrobe.SLOTS.length) {
