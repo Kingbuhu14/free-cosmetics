@@ -1,12 +1,19 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' }
-version = '3.3.0'
+def mc = findProperty('mc') ?: '26.3'
+def api = findProperty('api') ?: '0.167.0+26.3'
+version = "3.3.0+${mc}"
 group = 'de.cosmetics'
 dependencies {
-    minecraft 'com.mojang:minecraft:26.3'
+    minecraft "com.mojang:minecraft:${mc}"
     implementation 'net.fabricmc:fabric-loader:0.20.1'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.167.0+26.3'
+    implementation "net.fabricmc.fabric-api:fabric-api:${api}"
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
+}
+processResources {
+    def range = mc.split('\\.').length > 2 ? ">=${mc.split('\\.')[0]}.${mc.split('\\.')[1]} <${mc.split('\\.')[0]}.${Integer.parseInt(mc.split('\\.')[1]) + 1}" : "~${mc}"
+    inputs.property 'range', range
+    filesMatching('fabric.mod.json') { expand(version: project.version, range: range) }
 }
