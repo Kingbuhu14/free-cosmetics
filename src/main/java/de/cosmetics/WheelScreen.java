@@ -79,7 +79,7 @@ public class WheelScreen extends Screen {
             int s = sector(event.x(), event.y());
             if (s >= 0 && Outfits.get(s) != null) Outfits.wear(s);
             if (s >= 0 || Math.hypot(event.x() - cx(), event.y() - cy()) > OUTER)
-                Minecraft.getInstance().gui.setScreen(null);
+                Compat.open(null);
         }
 
         @Override

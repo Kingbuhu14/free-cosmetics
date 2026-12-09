@@ -28,7 +28,7 @@ public final class VanillaPets {
                              float rotX, float bx, float by, float bz, int w, int h, int d, int u, int v) {
         m.pushPose();
         m.translate(px / 16f, py / 16f, pz / 16f);
-        if (rotX != 0) m.rotateDegrees(Axis.XP, rotX);
+        if (rotX != 0) Compat.rot(m, Axis.XP, rotX);
         out.submitCustomGeometry(m, RenderTypes.entityCutout(t), (pose, vc) -> {
             Mannequin.texH = 32f;
             Mannequin.box(pose, vc, bx, by, bz, w, h, d, u, v, 0);
@@ -49,7 +49,7 @@ public final class VanillaPets {
         // Kopf
         m.pushPose();
         m.translate(0, 15f / 16f, -9f / 16f);
-        m.rotateDegrees(Axis.XP, nod);
+        Compat.rot(m, Axis.XP, nod);
         out.submitCustomGeometry(m, RenderTypes.entityCutout(t), (pose, vc) -> {
             Mannequin.texH = 32f;
             Mannequin.box(pose, vc, -2.5f, -2, -3, 5, 4, 5, 0, 0, 0);
@@ -79,7 +79,7 @@ public final class VanillaPets {
         m.scale(0.8f, 0.8f, 0.8f);
         m.pushPose();
         m.translate(-1f / 16f, 13.5f / 16f, -7f / 16f);
-        m.rotateDegrees(Axis.XP, Mth.sin(time * 0.07f) * 2f);
+        Compat.rot(m, Axis.XP, Mth.sin(time * 0.07f) * 2f);
         out.submitCustomGeometry(m, RenderTypes.entityCutout(t), (pose, vc) -> {
             Mannequin.texH = 32f;
             Mannequin.box(pose, vc, -2, -3, -2, 6, 6, 4, 0, 0, 0);
@@ -98,8 +98,8 @@ public final class VanillaPets {
         // Schwanz wedelt seitlich
         m.pushPose();
         m.translate(-1f / 16f, 12f / 16f, 8f / 16f);
-        m.rotateDegrees(Axis.XP, 36f);
-        m.rotateDegrees(Axis.ZP, wag);
+        Compat.rot(m, Axis.XP, 36f);
+        Compat.rot(m, Axis.ZP, wag);
         out.submitCustomGeometry(m, RenderTypes.entityCutout(t), (pose, vc) -> {
             Mannequin.texH = 32f;
             Mannequin.box(pose, vc, 0, 0, -1, 2, 8, 2, 9, 18, 0);

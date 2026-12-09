@@ -25,13 +25,6 @@ jobs:
       - run: sh gradlew build --stacktrace -Pmc=${{ matrix.mc }} -Papi=${{ steps.api.outputs.api }}
         continue-on-error: true
         id: b
-      - name: Probe
-        run: |
-          J=$(find ~/.gradle -name "minecraft-client.jar" | head -1)
-          echo "PROBEJAR $J"
-          for c in net.minecraft.client.gui.render.pip.PictureInPictureRenderer net.minecraft.client.gui.render.pip.GuiEntityRenderer net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState net.minecraft.client.renderer.SubmitNodeStorage net.minecraft.client.renderer.feature.FeatureRenderDispatcher; do
-            echo "PROBE == $c"; javap -cp $J -p "$c" 2>&1 | sed 's/^/PROBE /' | head -60
-          done
       - if: steps.b.outcome == 'failure'
         run: exit 1
       - uses: actions/upload-artifact@v4

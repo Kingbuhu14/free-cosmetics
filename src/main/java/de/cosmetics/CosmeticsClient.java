@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.Minecraft;
-import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.KeyMapping;
@@ -29,7 +28,7 @@ public class CosmeticsClient implements ClientModInitializer {
             Wardrobe.Look look = CosmeticsLayer.lookFor(state.id);
             return look == null || !look.item(Wardrobe.BACK, 0).type().equals("cape");
         });
-        PictureInPictureRendererRegistry.register(context -> new PreviewRenderer());
+        Compat.registerPreview();
 
         // Hauptmenü: rechts der eigene Skin, darunter der Menü-Knopf
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -41,26 +40,26 @@ public class CosmeticsClient implements ClientModInitializer {
                 int y = Math.max(20, height / 2 - h / 2);
                 Screens.getWidgets(screen).add(new PreviewWidget(x, y, w, h));
                 Screens.getWidgets(screen).add(Button.builder(Component.literal("CosmetiX"),
-                        b -> client.gui.setScreen(new CosmeticsScreen(screen))).pos(x, y + h + 4).size(w, 20).build());
+                        b -> Compat.open(new CosmeticsScreen(screen))).pos(x, y + h + 4).size(w, 20).build());
             } else {
                 Screens.getWidgets(screen).add(Button.builder(Component.literal("CosmetiX"),
-                        b -> client.gui.setScreen(new CosmeticsScreen(screen))).pos(width - 84, 4).size(80, 20).build());
+                        b -> Compat.open(new CosmeticsScreen(screen))).pos(width - 84, 4).size(80, 20).build());
             }
         });
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("freecosmetics", "main"));
         KeyMapping open = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.freecosmetics.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
+                "key.freecosmetics.open", Compat.KEYBOARD, InputConstants.KEY_H, category));
 
         KeyMapping wheel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.freecosmetics.wheel", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+                "key.freecosmetics.wheel", Compat.KEYBOARD, InputConstants.KEY_J, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (wheel.consumeClick()) {
-                if (client.player != null) client.gui.setScreen(new WheelScreen());
+                if (client.player != null) Compat.open(new WheelScreen());
             }
             while (open.consumeClick()) {
-                if (client.player != null) client.gui.setScreen(new CosmeticsScreen(null));
+                if (client.player != null) Compat.open(new CosmeticsScreen(null));
             }
         });
 

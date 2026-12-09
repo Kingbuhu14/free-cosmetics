@@ -153,7 +153,7 @@ public class CosmeticsScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        Compat.open(parent);
     }
 
     @Override

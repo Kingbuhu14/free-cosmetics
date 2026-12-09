@@ -12,6 +12,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+def tag = mc.startsWith('26.1') ? 'c261' : mc.startsWith('26.2') ? 'c262' : 'c263'
+sourceSets.main.java.srcDir "compat/${tag}/java"
 processResources {
     def range = mc.split('\\.').length > 2 ? ">=${mc.split('\\.')[0]}.${mc.split('\\.')[1]} <${mc.split('\\.')[0]}.${Integer.parseInt(mc.split('\\.')[1]) + 1}" : "~${mc}"
     inputs.property 'range', range

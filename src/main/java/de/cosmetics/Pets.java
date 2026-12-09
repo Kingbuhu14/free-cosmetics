@@ -157,7 +157,7 @@ public final class Pets {
         for (int s : new int[]{-1, 1}) {
             m.pushPose();
             m.translate(s * 2.8f / 16f, (y - 4.8f) / 16f, 0);
-            m.rotateDegrees(Axis.ZP, -s * flap);
+            Compat.rot(m, Axis.ZP, -s * flap);
             float x0 = s > 0 ? 0 : -1.3f;
             b.box(l, x0, 0, -1.8f, 1.3f, 4.2f, 3.6f, fur);
             for (int i = 0; i < 4; i++)

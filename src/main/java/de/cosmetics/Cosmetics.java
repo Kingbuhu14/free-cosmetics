@@ -162,7 +162,7 @@ public final class Cosmetics {
         int glow = it.type().equals("crystal") || it.type().equals("fairy") ? GLOW : light;
         m.pushPose();
         m.translate(side / 16f, 3f / 16f, 2.8f / 16f);
-        m.rotateDegrees(Axis.YP, -side * (26f + beat * (fast ? 26f : 15f)));
+        Compat.rot(m, Axis.YP, -side * (26f + beat * (fast ? 26f : 15f)));
         if (Smooth.handles(it.type())) {
             Smooth.draw(m, out, light, it, side, lag);
             m.popPose();
@@ -257,7 +257,7 @@ public final class Cosmetics {
                 for (int side = 0; side < 4; side++) {
                     b.flush(m, out);
                     m.pushPose();
-                    m.rotateDegrees(Axis.YP, side * 90f);
+                    Compat.rot(m, Axis.YP, side * 90f);
                     b.box(l, -4.8f, -9.6f, -4.8f, 9.6f, 1.6f, 0.7f, a);
                     b.box(l, -4.9f, -8.3f, -4.9f, 9.8f, 0.5f, 0.8f, dark);
                     b.box(l, -4.9f, -9.8f, -4.9f, 9.8f, 0.4f, 0.8f, shine);
@@ -279,7 +279,7 @@ public final class Cosmetics {
                 b.box(l, -0.4f, -13, -0.4f, 0.8f, 2, 0.8f, 0x999999);
                 b.flush(m, out);
                 m.pushPose();
-                m.rotateDegrees(Axis.YP, time * 30f);
+                Compat.rot(m, Axis.YP, time * 30f);
                 b.box(l, -5, -13.4f, -0.8f, 5, 0.4f, 1.6f, x);
                 b.box(l, 0, -13.4f, -0.8f, 5, 0.4f, 1.6f, 0x3FBF5A);
                 b.flush(m, out);
