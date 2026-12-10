@@ -25,6 +25,10 @@ jobs:
       - run: sh gradlew build --stacktrace -Pmc=${{ matrix.mc }} -Papi=${{ steps.api.outputs.api }}
         continue-on-error: true
         id: b
+      - name: Probe
+        if: steps.b.outcome == 'failure'
+        run: |
+          for j in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" | head -2); do echo "PROBE $j"; javap -cp $j -public 'net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry$Context' | sed 's/^/PROBE /'; done
       - if: steps.b.outcome == 'failure'
         run: exit 1
       - uses: actions/upload-artifact@v4
