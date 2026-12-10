@@ -20,6 +20,6 @@ final class Compat {
     }
 
     static void registerPreview() {
-        PictureInPictureRendererRegistry.register(context -> new PreviewRenderer(context.vertexConsumers()));
+        PictureInPictureRendererRegistry.register(context -> new PreviewRenderer(context.bufferSource()));
     }
 }
